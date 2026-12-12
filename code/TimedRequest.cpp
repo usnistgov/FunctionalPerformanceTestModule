@@ -6,9 +6,10 @@ extern CFPTMApp theApp;
 
 TimedRequest::TimedRequest()
 {
-	bacdevice = -1;
-	eventTime = CTime::GetCurrentTime();
 	CTimeSpan ts = eventTime.GetSecond();
+	
+	//bacdevice = -1;
+	eventTime = CTime::GetCurrentTime();
 	eventTime -= ts;  // cut off seconds
 	object = -1;
 	instance = -1;
@@ -38,7 +39,7 @@ TimedRequest::TimedRequest()
 
 TimedRequest::TimedRequest(int dev, CTime evTime, int obj, int inst, int rw, double val)
 {
-	bacdevice = dev;
+	//bacdevice = dev;
 	eventTime = evTime;
 	object = obj;
 	instance = inst;
@@ -68,7 +69,7 @@ TimedRequest::TimedRequest(int dev, CTime evTime, int obj, int inst, int rw, dou
 
 TimedRequest::TimedRequest(int dev, CTime	evTime, int obj, int inst, int rw, double val, FPvar *fpv)
 {
-	bacdevice = dev;
+	//bacdevice = dev;
 	eventTime = evTime;
 	object = obj;
 	instance = inst;
@@ -119,9 +120,10 @@ TimedRequestData::TimedRequestData(CString newLabel)
 void
 TimedRequest::ResetLine()
 {
-	bacdevice = -1;
-	eventTime = CTime::GetCurrentTime();
 	CTimeSpan ts = eventTime.GetSecond();
+	
+	//bacdevice = -1;
+	eventTime = CTime::GetCurrentTime();
 	eventTime -= ts;  // cut off seconds
 	object = -1;
 	instance = -1;
@@ -176,6 +178,7 @@ TimedRequest::SetEventTime(struct tm* newtime)
 		eventTime = eventTime2 + nextmin;
 		return 1;
 	}
+
 	int y = newtime->tm_year;
 	if (y < 1900) y += 1900;
 	CTime nt(y, newtime->tm_mon + 1, newtime->tm_mday, newtime->tm_hour, newtime->tm_min, newtime->tm_sec, newtime->tm_isdst);
@@ -201,24 +204,45 @@ TimedRequest::AdjustEventTime(CTimeSpan cts, int decr)
 }; // add time by default, sub if decr != 1
 
 
-// Sets the value of bacdevice
+// Sets the value of bacdevice, which is an index into the BACnet device list, NOT the DeviceID
+//int
+//TimedRequest::SetDevice(int id)
+//{
+//	if (id < 0) {
+//		return 0;
+//	}
+//	bacdevice = id;
+//
+//	return 1;
+//}
+
+
+// Returns the value of bacdevice, which is an index into the BACnet device list, NOT the DeviceID
+//const int
+//TimedRequest::GetDevice()
+//{
+//	return bacdevice;
+//}
+
+
+// Sets the value of DeviceID
 int
-TimedRequest::SetDevice(int id)
+TimedRequest::SetDeviceID(int id)
 {
-	if (id < 0) {
+	if (id < -1) {  // -1 is not set
 		return 0;
 	}
-	bacdevice = id;
+	DeviceID = id;
 
 	return 1;
 }
 
 
-// Returns the value of bacdevice
+// Returns the value of DeviceID
 const int
-TimedRequest::GetDevice()
+TimedRequest::GetDeviceID()
 {
-	return bacdevice;
+	return DeviceID;
 }
 
 
@@ -620,7 +644,7 @@ TimedRequest::SetFPVProcvar(int i)
 int
 TimedRequest::CheckValid()
 {
-	if (bacdevice < 0) return 0;
+	if (DeviceID < 0) return 0;
 	if (object < 0) return 0;
 	if (instance < 0) return 0;
 	if (readwrite < 0) return 0;

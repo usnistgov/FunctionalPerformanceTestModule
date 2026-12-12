@@ -15,8 +15,8 @@ BTMline::BTMline(int id, int width)
 	CRect		cr = CRect(0,y,colw,y+lheight);
 	CString		cs1;
 	CString		ds2;
-	CWnd		*mwin = NULL;	// pointer to main window
-	CWinApp		*mapp = NULL;// pointer to theApp
+	CWnd		*mwin = nullptr;	// pointer to main window
+	CWinApp		*mapp = nullptr;// pointer to theApp
 
 	mwin = AfxGetMainWnd();
 	mapp = AfxGetApp();
@@ -62,7 +62,7 @@ BTMline::BTMline(int id, int width)
 	device->AddString(L"Select Device");
 	i = device->GetItemHeight(0);
 	device->GetClientRect(&cr);
-	device->SetWindowPos(NULL, 0, 0, cr.right, i * 7, SWP_NOMOVE | SWP_NOZORDER);
+	device->SetWindowPos(nullptr, 0, 0, cr.right, i * 7, SWP_NOMOVE | SWP_NOZORDER);
 	device->SetCurSel(0);
 	device->SetDroppedWidth(6 * colw);
 
@@ -83,7 +83,7 @@ BTMline::BTMline(int id, int width)
 	object->AddString(L"MV");
 	i = object->GetItemHeight(0);
 	object->GetClientRect(&cr);
-	object->SetWindowPos(NULL, 0, 0, cr.right, i*7, SWP_NOMOVE | SWP_NOZORDER);
+	object->SetWindowPos(nullptr, 0, 0, cr.right, i*7, SWP_NOMOVE | SWP_NOZORDER);
 	object->SetDroppedWidth(6 * colw);
 	object->SetCurSel(0);
 
@@ -112,10 +112,6 @@ BTMline::BTMline(int id, int width)
 	comment->SetWindowText(L"Enter comment");
 	if (id > 0) comment->SetWindowPos(theApp.m_BACdlg->mybtm[id - 1].comment, cr.left, cr.top, cr.Width(), cr.Height(), SWP_NOMOVE);
 
-#ifdef USEAFDD
-	SetStart();  // this is just to disable user input
-#endif
-
 	return;
 }  // end BTMline(int id, int width)
 
@@ -126,15 +122,15 @@ BTMline::BTMline()
 	displayID = 0;
 	startTime = 0;
 
-	line = NULL;
-	date = NULL;
-	time = NULL;
-	mode = NULL;
-	device = NULL;
-	object = NULL;
-	instance = NULL;
-	value = NULL;
-	comment = NULL;
+	line = nullptr;
+	date = nullptr;
+	time = nullptr;
+	mode = nullptr;
+	device = nullptr;
+	object = nullptr;
+	instance = nullptr;
+	value = nullptr;
+	comment = nullptr;
 }
 
 
@@ -231,7 +227,7 @@ BTMline::SetActivationTime(CTime ntime)
 int 
 BTMline::GetActivationTime(CTime *ntime)
 {
-	if (ntime == NULL) return 0;
+	if (ntime == nullptr) return 0;
 
 	*ntime = startTime;
 
@@ -302,6 +298,8 @@ BTMline::SetVisible(int isvis)
 {
 	int st=0;	// adjust this if needed for performance
 
+	if (line == nullptr) return 0; // if line is not nullptr the rest should be ok
+
 	line->ShowWindow(isvis);
 	Sleep(st);
 	date->ShowWindow(isvis);
@@ -331,8 +329,10 @@ BTMline::SetVisible(int isvis)
 int
 BTMline::DisplayLine(int nline)
 {
-	TimedRequest *ntr = NULL;
+	TimedRequest *ntr = nullptr;
 	CString cs1;
+	int devid = 0;  // MAG 261112 holds device id
+	int foundDev = 0; // bool to indicate if device was found in list
 
 	if (nline < 0) {
 		return 0;
@@ -346,14 +346,25 @@ BTMline::DisplayLine(int nline)
 	
 	ntr = &theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][nline];
 
-	if (ntr == NULL){
+	if (ntr == nullptr){
 		return 0;
 	}
 
 	SetDisplayID(nline);
 	SetActivationTime(ntr->GetEventTime());
 	mode->SetCurSel(ntr->GetRW());
-	device->SetCurSel(ntr->GetDevice()+1);
+	
+	// MAG 261112 update to use deviceID, requires finding device index from deviceID
+	devid = ntr->GetDeviceID();
+	for (size_t i = 0; i < theApp.myFPTM.BACnetList.size(); i++){
+		if (theApp.myFPTM.BACnetList[i].GetDevObjInst() == devid) {
+			device->SetCurSel(i+1);
+			foundDev = 1;
+			break;
+		}
+	}
+	if (foundDev == 0) device->SetCurSel(0);
+	
 	object->SetObjectSel(ntr->GetBACnetObject());
 	cs1.Format(L"%d", ntr->GetInstance());
 	instance->SetWindowText(cs1);

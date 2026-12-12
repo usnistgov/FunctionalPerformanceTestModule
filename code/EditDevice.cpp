@@ -42,8 +42,6 @@ END_MESSAGE_MAP()
 void 
 CEditDevice::OnKillFocus(CWnd* pNewWnd)
 {
-	CEdit::OnKillFocus(pNewWnd);
-
 	// TODO: Add your message handler code here
 	int i = 1;
 	int val = 0;
@@ -79,6 +77,8 @@ CEditDevice::OnKillFocus(CWnd* pNewWnd)
 		default:
 			break;
 	}
+
+	CEdit::OnKillFocus(pNewWnd);
 
 	return;
 }
@@ -124,14 +124,16 @@ CEditDevice::OnLButtonDblClk(UINT nFlags, CPoint point)
 	if (!((typeID == 2) || (typeID == 3))) return;  // only do for instance or value
 
 	int delID = lineID + theApp.m_BACdlg->DisplayLineStart;
-	if (theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][delID].GetDevice() == -1){
+	if (theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][delID].GetDeviceID() == -1){
 		return;	// the set up is not finished, no valid device to send to
 	}
 	cs1.Format(L"Send Task %d now?", delID);
 	int i = AfxMessageBox(cs1, MB_YESNO);
 	if (i == IDYES){
-		theApp.myFPTM.RunRequest(delID);
-		return;
+		if (theApp.myFPTM.RunRequest(delID) == 2) {
+			theApp.m_BACdlg->UpdateEvents();
+		}
+		//return;
 	}
 
 	CEdit::OnLButtonDblClk(nFlags, point);

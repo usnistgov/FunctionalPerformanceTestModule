@@ -4,7 +4,7 @@
 #include <string.h>
 #include <vector>
 #include "BACnet Point.h"
-//#include "FPTM Dlg.h"
+#include "FPTM Dlg.h"
 //
 
 class BACdev
@@ -46,7 +46,7 @@ public:
 	//*BACdev GetDevice(int index);	// return pointer to BACdev indicated by index, or NULL
 	void		SetIndex(int ind1);	// sets the index
 	void		Reset();		// resets all data fields
-	void		AddPoint(BACnetPoint ip) { pointList.push_back(ip); };
+	//void		AddPoint(BACnetPoint ip) { pointList.push_back(ip); };
 	// Sets the configID variable
 	int			SetConfigID(int nid);
 	// Returns the value of ConfigID
@@ -58,7 +58,11 @@ public:
 	void		SetDevObjInst(int nid);
 	void		SetDevObjInst(char* nid);
 protected:
-	// Note that all addresses are stored as text versions, not binary versions, except IP addresses
+	int				devObjInst;		// device object instance, unique on network. Use thie primarily to identify controllers.
+	char			label[260];	// text label for display
+	//std::vector<BACnetPoint> pointList; // MAG 241115 list of bacnet points (objects, usally AO, SO, etc.) on the contoller
+	
+	// Note that all addresses are stored as text versions, not binary versions, except IP addresses (ip[20]). 
 	char			mac[20];		// printable, human readable version of MAC
 	char			ip[20];			// ex. "129.6.162.135" is [129][6][162][135], not readable text
 	int				ipport;			// default 0xBAC0
@@ -66,12 +70,10 @@ protected:
 	char			routermac[20];	// like mac, printable human readable version of MAC
 	char			routerip[20];	// like ip, stored as numbers, not readable text
 	int				routeripport;	// default 0xBAC0
-	int				devObjInst;		// device object instance, unique on network.
 
+
+	// MAG note- phase out use of these
+	int				index;		// MAG identifier, used when reading or writing file to associate with event.  (index to BACnet List NOTE phase out with
 	int				configID;	//0:IP/rIP, 1: MAC/rIP, 2: MAC/rMAC, 3: IP only, 4: MAC only
-	int				index;		// MAG identifier, used when reading or writing file to associate with event.  
 	static int		maxIndex;	// highest assigned index
-	char			label[260];	// text label for display
-	// MAG note- name simlar to namedPointList
-	std::vector<BACnetPoint> pointList; // MAG 241115 list of bacnet points (objects, usally AO, SO, etc.) on the contoller
 };

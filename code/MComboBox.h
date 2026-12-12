@@ -1,7 +1,7 @@
 #pragma once
 
-
 // CMComboBox
+// MAG Derived drop down boxes class, used for event display lines: Read/Write, MAC/Router, Object type
 
 class CMComboBox : public CComboBox
 {

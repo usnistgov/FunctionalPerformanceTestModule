@@ -1,5 +1,3 @@
-// MAG TODO NOTE FOR MONDAY- the BTM works on XP, the problem must be with the AFDD dll
-
 // BACnet Test ModuleDlg.cpp : implementation file
 //
 
@@ -144,6 +142,7 @@ BEGIN_MESSAGE_MAP(CFPTMDlg, CDialog)
 	ON_CBN_SELCHANGE(IDC_STEP_JUMPER, &CFPTMDlg::OnCbnSelchangeStepJumper)
 	ON_COMMAND(ID_CONFIGURATIONINFORMATION_EXPORTEXPECTEDVALUES, &CFPTMDlg::OnConfigurationinformationExportexpectedvalues)
 	ON_CBN_SELCHANGE(IDC_ADAPTER_SELECT, &CFPTMDlg::OnCbnSelchangeAdapterSelect)
+	ON_COMMAND(ID_CONFIGURATIONINFORMATION_EXPORTMAPPINGFILE, &CFPTMDlg::OnConfigurationinformationExportmappingfile)
 END_MESSAGE_MAP()
 
 
@@ -158,17 +157,17 @@ CFPTMDlg::OnInitDialog()
 	int			colcount = 21;  // MAG not 21 cols, some are double or quad width
 	char		adapterIP[20] = {};
 	double		colw = 0.0;
-	CRect		rc;
-	CRect		rc2;
-	CString		cs1;
-	CString		cs2;
+	CRect		rc{};
+	CRect		rc2{};
+	CString		cs1{};
+	CString		cs2{};
 	CTime		tnow = CTime::GetCurrentTime();
 	CTimeSpan	ts(0,0,0, tnow.GetSecond());
 
 	// vars for adding devices to dialog
 	char			mac[20] = {};
 	char			router[20] = {};
-	char			devlabel[100] = {};  // device text label, if present
+	char			devlabel[260] = {};  // device text label, if present
 	unsigned char	routerip[20] = {};
 	unsigned char	devip[20] = {};
 	CString			ds2;
@@ -182,7 +181,7 @@ CFPTMDlg::OnInitDialog()
 	ASSERT(IDM_ABOUTBOX < 0xF000);
 
 	CMenu* pSysMenu = GetSystemMenu(FALSE);
-	if (pSysMenu != NULL){
+	if (pSysMenu != nullptr){
 		BOOL bNameValid;
 		CString strAboutMenu;
 		bNameValid = strAboutMenu.LoadString(IDS_ABOUTBOX);
@@ -223,9 +222,18 @@ CFPTMDlg::OnInitDialog()
 
 	theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].reserve(100);  // 100 is just a guess, could be more or less actually used
 
+#ifdef BACOFFLINE
+	m_status.AddString(L"NIST Engineering Laboratory - Functional Performance Test Module BETA v1.6 (OFFLINE VERSION)");		// NOTE version
+#else
+	m_status.AddString(L"NIST Engineering Laboratory - Functional Performance Test Module BETA v1.6");		// NOTE version- also change in About dialog
+	m_status.AddString(L"Note: This program is in active development.");
+#endif
+	m_status.AddString(L"By: Mike Galler (mikeg@nist.gov)");
+	m_status.AddString(L"FPTM Startup complete.");
+
 	theApp.myFPTM.InitBACnetAdapters();
 
-	// NOTE- there are always DISPLAY_LINES xx10xx display lines, they are not always visible depending on the number of tasks
+	// NOTE- there are always DISPLAY_LINES xx10xx display lines, they are not always visible depending on the number of tasks (i.e. if there's 1 task 9 lines are hidden)
 	theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].push_back(TimedRequest(-1, tnow, 0, 0, 0, -999));
 	for (int i = 0; i < DISPLAY_LINES; i++){
 		mybtm.push_back(BTMline(i, rc.Width() - 14));
@@ -270,21 +278,16 @@ CFPTMDlg::OnInitDialog()
 	m_datalist.InsertColumn(6, L"Instance", LVCFMT_LEFT, (int)colw * 2);
 	m_datalist.InsertColumn(7, L"Value", LVCFMT_LEFT, (int)colw * 2);
 	m_datalist.InsertColumn(8, L"Comment", LVCFMT_LEFT, (int)colw * 4);
-#ifdef BACOFFLINE
-	m_status.AddString(L"Functional Performance Test Module v1.5 (OFFLINE)");		// NOTE version
-#else
-	m_status.AddString(L"NIST Engineering Laboratory - Functional Performance Test Module BETA v1.6");		// NOTE version- also change in About dialog
-	m_status.AddString(L"Note: This program is in active development.");
-#endif
-	m_status.AddString(L"By: Mike Galler (mikeg@nist.gov)");
-	m_status.AddString(L"Startup complete.");
-#ifdef USEAFDD
-	cs1.Format(L"AFDD Mode- Use 'File->Open Event File' file to start data collection and transfer.");
-#else
-	cs1.Format(L"Click the 'Net Scan' button to initiate a network scan.");
-#endif
 
+	cs1.Format(L"Click the 'Net Scan' button to initiate a network scan.");
 	m_status.AddString(cs1);
+
+	// Retrieve and print BACdll version string
+	BACdll::GetBACVersionString(devlabel);
+	if (strlen(devlabel) > 0) {
+		cs1 = devlabel;
+		m_status.AddString(cs1);
+	}
 
 	nac = theApp.myFPTM.GetNetworkAdapterCount();
 	if (nac > 1) {
@@ -297,24 +300,11 @@ CFPTMDlg::OnInitDialog()
 				m_adapter_select.AddString(L"NA");
 			}
 		}
-		// MAG TODO? add code to show default adapter (GetDefaultAdapter(void);)
-
+		m_adapter_select.SetCurSel(BACdll::GetDefaultAdapter());
 	} else {
 		m_adapter_select.ShowWindow(0);
 		m_select_network_adapter_label.ShowWindow(0);
 	}
-#ifdef USEAFDD
-	// hide command buttons not used in this mode
-	m_start.ShowWindow(0);
-	m_AddEvent.ShowWindow(0);
-	m_ResetTimes.ShowWindow(0);
-	m_setsavefile.ShowWindow(0);
-	m_netscan.ShowWindow(0);
-
-	CMenu* mmenu = GetMenu();
-	CMenu* submenu = mmenu->GetSubMenu(0);
-	submenu->EnableMenuItem(ID_FILE_SAVETOFILE, MF_BYCOMMAND | MF_DISABLED | MF_GRAYED);
-#else	// only show list of found devices for HVAC-Cx mode
 	for (unsigned int i = 0; i < theApp.myFPTM.BACnetList.size(); i++){
 		theApp.myFPTM.BACnetList[i].GetIP(&devip[0]);
 		theApp.myFPTM.BACnetList[i].GetRouterIP(&routerip[0]);
@@ -347,7 +337,6 @@ CFPTMDlg::OnInitDialog()
 		}
 		m_status.AddString(cs1);
 	}
-#endif
 
 #ifndef _DEBUG
 	m_debug_test_data.ShowWindow(0);
@@ -357,16 +346,24 @@ CFPTMDlg::OnInitDialog()
 	m_last_file.SetWindowText(L"");//"Nothing to see here...");
 	m_event_count.SetWindowText(L"");
 
-	// MAG 160712 set up compile time display
+	// compile time display
 	sprintf_s(devlabel, 100, "Version: %s %s", __DATE__, __TIME__);
 	cs1 = devlabel;
 	m_compile_time.SetWindowText(cs1);
 
-	SetTimer(1, 1000, NULL);	// Timer that does screen updates
+	SetTimer(1, 1000, nullptr);	// Timer that does screen updates
 
 #ifdef BACOFFLINE
 	SetWindowText(L"Functional Performance Test Module (OFFLINE)");
 #endif
+
+	timer2off = 0;
+	timer2events = 0;
+	timer2max = 0;
+
+	// MAG 260927 send out who-is on startup so device info is prefilled when settings files are read
+	theApp.myFPTM.UpdateBACnetDevices();
+	UpdateDevices();
 
 	return TRUE;  // return TRUE  unless you set the focus to a control
 } // end CFPTMDlg::OnInitDialog
@@ -434,12 +431,22 @@ CFPTMDlg::OnBnClickedStart()
 	int		mc = 0;
 	CString cs1;
 
-	if (theApp.myFPTM.TRlist.size() == 0) {
+	if (theApp.myFPTM.TRlist.size() == 0) {  // MAG note this is unlikely to be called after adding a list by default at startup
 		m_status.AddString(L"ERROR: There is no active event list. Add an event list and events to start event timer.");
+		MessageBox(
+			L"ERROR: There is no active event list. Add an event list and events to start event timer.",
+			L"ERROR: No event list",
+			MB_OK | MB_ICONINFORMATION       // Configuration flags (Buttons + Icon)
+		);
 		return;
 	}
 	if (theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size() == 0) {
 		m_status.AddString(L"ERROR: There are no configured events. Add events to start event timer.");
+		MessageBox(
+			L"ERROR: There are no configured events. Add events to start event timer.",
+			L"ERROR: No configured events",
+			MB_OK | MB_ICONINFORMATION       // Configuration flags (Buttons + Icon)
+		); 
 		return;
 	}
 
@@ -450,7 +457,7 @@ CFPTMDlg::OnBnClickedStart()
 	if (mc > DISPLAY_LINES) mc = DISPLAY_LINES;
 
 	// starting
-	if (theApp.myFPTM.LaunchState == 0){
+	if (theApp.myFPTM.GetLaunchState() == 0) {
 		i = theApp.myFPTM.SetStartState();
 
 		if (i == 0) { // uh oh- error messages should be in SetStartState
@@ -463,8 +470,8 @@ CFPTMDlg::OnBnClickedStart()
 
 		m_start.SetWindowText(L"Stop");
 
-		SetTimer(4, (60 - tnow.GetSecond()) * 1000, NULL);	// set timer to start at next minute
-		m_status.AddString(L"Timed job started.");
+		SetTimer(4, (60 - tnow.GetSecond()) * 1000, nullptr);	// set timer to start at next minute
+		m_status.AddStringTS(L"Timed job started.");
 		m_AddEvent.EnableWindow(0);
 		m_ResetTimes.EnableWindow(0);
 	} else {	// stopping
@@ -472,15 +479,15 @@ CFPTMDlg::OnBnClickedStart()
 			mybtm[i].SetStop();
 		}
 		m_start.SetWindowText(L"Start");
-		theApp.myFPTM.LaunchState = 0;
+		theApp.myFPTM.SetLaunchState(0);
 		KillTimer(2);
 		KillTimer(4);
 		theApp.myFPTM.PrintVariables();
 		m_AddEvent.EnableWindow(1);
 		m_ResetTimes.EnableWindow(1);
 		theApp.myFPTM.CloseLogFiles();
-		m_status.AddString(L"Timed job stopped.");
-		m_status.AddString(L"If tests remain you may run them now by selecting Runtime Options->Run Tests Now");
+		m_status.AddStringTS(L"Timed job stopped.");
+		m_status.AddStringTS(L"If tests remain you may run them now by selecting Runtime Options->Run Tests Now");
 	}
 
 	return;
@@ -495,7 +502,6 @@ CFPTMDlg::OnBnClickedStart()
 // Timer 5: 10 s: Run 3 s after Timer 2. Screenshots, Reads controller data, writes periodic values, saves T3 log
 // Timer RAMPTIMER: ?? x: If ramps are in current test step, will calculate and send ramp values
 // Timer NEXTLIST: XX s: Performs actions needed to move to next test step or block, or end run. Called as needed.
-// Gemchecked
 void 
 CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 {
@@ -527,37 +533,42 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 	double			modValue1 = 0;
 	double			dv = 0.0;
 	RampValue		lrv;
-	CTimeSpan		cts; // used to calculate ramp write values
+	CTimeSpan		cts = 0; // used to calculate ramp write values
 	CString			fname;
 	CString			dts;
 	CString			cs1;
 	CString			predts;		// pre and post time stamp strings
 	CString			postdts;
 	CString			testStepLabel; // holds.... Test Step Label! i.e. 2a, 4b. A is for write step (top part of col) b is for reads/tests
+	CStringA		csa;
 	CTime			tevent;		// event time
-	CTimeSpan		tspan;		// event time span
+	CTimeSpan		tspan = 0;		// event time span
 	CTime			tnext;		// time of next event
 	std::vector<int> evRunThisCycle; // events run this cycle, used to check for associated tests
 	std::vector<int> testsToRunThisCycle; // Tests to run this cycle
 	std::vector<int> rampDel;  // list of ramp array members to delete
 	std::vector<int> failList; // list of test IDs that fail- to rerun?
 	std::stringstream sst; // MAG 250618 use for output to reportT2
+	SYSTEMTIME		 myst;
 	//std::vector<std::string>	testType = { "LT","LTE", "EQ", "GTE", "GT","NE", "MA", "ANY" };  // for reference
 
 	iTR = theApp.myFPTM.TRactive;
 	iTS = theApp.myFPTM.TSactive;
 
-	if ((theApp.myFPTM.LaunchState != 0)&&(iTS >= (int)theApp.myFPTM.testSteps[iTR].size())) {
-		if (nIDEvent == 2) {  // this is the only event where this matters, this shouldn't happen
-			cs1.Format(L"ERROR: Test step incremented beyond list size! Call on timer %d", nIDEvent);  // line for breakpoint
-			m_status.AddString(cs1);
-			m_status.AddString(L"### AUTOSAVE ###");
-			OnFileSavestatuswindowAuto();
-			KillTimer(2);
-			theApp.myFPTM.LaunchState = 0;
-			return;
+	if ((theApp.myFPTM.GetLaunchState() != 0)&&(iTS >= (int)theApp.myFPTM.testSteps[iTR].size())) {
+		switch (nIDEvent) {
+			case 2:   // this is the only event where this matters, this shouldn't happen
+				cs1.Format(L"ERROR: Test step incremented beyond list size! Call on timer %d", nIDEvent);  // line for breakpoint
+				m_status.AddString(cs1);
+				m_status.AddString(L"### AUTOSAVE ###");
+				OnFileSavestatuswindowAuto();
+				KillTimer(2);
+				theApp.myFPTM.SetLaunchState(0);
+				return;
+
+			case NEXTLIST: break;
+			default: return; // return without crying about it, allow NEXTLIST to run
 		}
-		if (nIDEvent < NEXTLIST) return; // return without crying about it, allow NEXTLIST to run
 	}
 
 	dts = theApp.GetDTS(tnow);
@@ -586,46 +597,45 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 	}
 	catch (const std::exception& e) {
 		std::stringstream ss1;
-		m_status.AddString(L"ERROR: Caught exception in OnTimer!");
+		m_status.AddStringTS(L"ERROR: Caught exception in OnTimer!");
 		ss1 << "ERROR: " << e.what();
 		cs1 = ss1.str().c_str();
-		m_status.AddString(cs1);
+		m_status.AddStringTS(cs1);
 	}
 	catch (...) {
-		cs1.Format(L"ERROR- Catch in OnTimer. iTR=%d iTS=%d Event=%d", iTR, iTS, nIDEvent);
-		m_status.AddString(cs1);
+		cs1.Format(L"ERROR- Caught exception in OnTimer. iTR=%d iTS=%d Event=%d", iTR, iTS, nIDEvent);
+		m_status.AddStringTS(cs1);
 	}
+	GetLocalTime(&myst);
 
 	switch(nIDEvent){
 		case 1: // timer update
 			timestring = tnow.Format(_T("%m/%d/%Y, %H:%M:%S"));
 			m_datetime_display.SetWindowText(timestring);
 			break;
-		case 4: // start timer 2 on the minute- this timer is only to align timer 2
+		case 4: // start timer 2 on the 10s (i.e. 10s, 20s, 30s...) - this timer is only to align timer 2
 			cs1.Format(L"%s Enter Timer 4: Alignment Timer 1 Block %c Step %s.", dts.GetString(), 'A' + iTR, testStepLabel.GetString());
 			m_status.AddString(cs1);
 			KillTimer(4);
 			// align with minute
 			if (tnow.GetSecond()%10 != 0){		// didn't quite get it, will try again
-				i = 10 - tnow.GetSecond()%10;
-				SetTimer(4, i * 1000,NULL);
-				cs1.Format(L"%s Timer 4: Misalignment! Reset Timer 4 for %d seconds.", dts.GetString(), i);
+				dv = 10 - (myst.wSecond % 10) - (myst.wMilliseconds / 1000.0);
+				SetTimer(4, (int)(dv * 1000),nullptr);
+				cs1.Format(L"%s Timer 4: Misalignment! Reset Timer 4 for %5.2f seconds.", dts.GetString(), dv);
 				m_status.AddString(cs1);
-				cs1.Format(L"%s Exit Timer 4 on break.", dts.GetString());
-				break;
 			} else {	// second%10 == 0, so start of 10 second window
 				// MAG 250424 change timer 2 from 60 seconds to 10 seconds for CalNEXT
-				SetTimer(2, 10000,NULL);		// this should be called on the second pass through timer 4 (or first if after re-align from timer 2
+				SetTimer(2, 10000,nullptr);		// this should be called on the second pass through timer 4 (or first if after re-align from timer 2
 				cs1.Format(L"%s Timer 4: Start Timer 2 for 10 seconds.", dts.GetString());
 				m_status.AddString(cs1);
 
-				SetTimer(3, 3000, NULL);		// this sets up the call to the Timer 5 alignment (3)
+				SetTimer(3, 3000, nullptr);		// this sets up the call to the Timer 5 alignment (3)
 				cs1.Format(L"%s Timer 4: Start Timer 3 (Alignment Timer 2) for 3 seconds (one time).", dts.GetString());
 				m_status.AddString(cs1);
 
 				// MAG NOTE timer 4 is called by OnBnClickedStart, called in NEXTLIST timer
 				if (theApp.myFPTM.rampList[theApp.myFPTM.TRactive].size() > 0) {
-					SetTimer(RAMPTIMER, theApp.myFPTM.rampList[theApp.myFPTM.TRactive][0].GetUpdateSpan() * 1000, NULL);  // set ramp timer for every (update span) seconds
+					SetTimer(RAMPTIMER, theApp.myFPTM.rampList[theApp.myFPTM.TRactive][0].GetUpdateSpan() * 1000, nullptr);  // set ramp timer for every (update span) seconds
 					sst << "Call Set RampTimer at " << dtts << std::endl;
 					theApp.myFPTM.reportT2 << sst.str();
 					sst.clear();
@@ -636,7 +646,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 			}
 			cs1.Format(L"%s Exit Timer 4, continue to Timer 2:", dts.GetString());
 			m_status.AddString(cs1);
-			// allow to fall through to case 2
+			// allow to fall through to case 2, no break here!
 		case 2:	// MAIN EVENT TIMER
 			try {
 				cs1.Format(L"%s Enter Timer 2: Ten Second Timer Block %c Step %s (%d).", dts.GetString(), 'A' + iTR, testStepLabel.GetString(),iTS);
@@ -648,15 +658,30 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 				//	cs1.Format(L"%s TestStep %02d event time %s.", dts.GetString(), iiTS, predts.GetString());
 				//	m_status.AddString(cs1);
 				//}
-
+				
 				// MAG 250424 modify if by adding "% 10" to work with 10 second timer mod
 				if ((tnow.GetSecond() % 10) != 0) {  // try to re-align with minute, collect data now anyway
-					KillTimer(2);
-					SetTimer(4, 1000 * (10 - (tnow.GetSecond()%10)), NULL); // MAG 250425 modify to align with next 10 second window
-					cs1.Format(L"%s Exit Timer 2: Reset timer by %d seconds.", dts.GetString(), (10 - (tnow.GetSecond() % 10)));
-					m_status.AddString(cs1);
-					// MAG note- not aligned with 10s time step, not saving T3 log
-					break;	// MAG 250828 add break here.
+					rti = tnow.GetSecond() % 10;
+					if (rti > 7) {  // align by pausing for a moment as we're a little bit ahead of schedule somehow (maybe started at unfortunate fractional second)
+						Sleep(50); // little nudge
+					} else {  // more drastic steps are needed- reset timer 2
+						KillTimer(2);
+						// MAG 260928 NOTE this sometimes needs more than one pass. Need to look into subsecond timing? Insufficient time granularity?
+						SetTimer(4, 1000 * (10 - (tnow.GetSecond() % 10)), nullptr); // MAG 250425 modify to align with next 10 second window
+						cs1.Format(L"%s Timer 2 alignment off count %d: Reset timer by %d seconds.", dts.GetString(), timer2off, (10 - (tnow.GetSecond() % 10)));
+						m_status.AddString(cs1);
+						timer2off++;
+						// MAG note- not aligned with 10s time step, not saving T3 log
+					}
+				} else {
+					if (timer2off > 0) {
+						if (timer2off > timer2max) timer2max = timer2off;
+						timer2events++;
+						timer2off = 0;
+						sst << "Block " << iTR << " Step "<< iTS;
+						timer2steps.push_back(sst.str());
+						sst.str("");
+					}
 				}
 				//m_status.AddString(L"Checking timers..."); // enable for debugging as needed
 
@@ -676,7 +701,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 					break;
 				}
 
-				theApp.myFPTM.RunPeriodic();  // MAG 251203 move this here
+				theApp.myFPTM.RunPeriodic();
 				if (theApp.myFPTM.testSteps[iTR][ti].piList.size() == 0) {
 					cs1.Format(L"%s Note: no Periodic Event for %c Step %s.", dts.GetString(), 'A' + iTR, testStepLabel.GetString());
 					m_status.AddString(cs1);
@@ -714,8 +739,9 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 							m_status.AddString(cs1);
 
 							// 
-							// MAG 250917 TODO: Add report to T1 log when threshold evaluation passes
+							// MAG 250917 Add report to T1 log when threshold evaluation passes
 							cs1.Format(L"%s Test Step %d Threshold test pass, test step ends %d seconds early.", dts.GetString(), testCol, (int)cts.GetTotalSeconds());
+							m_status.AddString(cs1);
 							// Decrement start time of subsequent test steps and events
 							for (size_t iiTS = iTS + 1;iiTS < theApp.myFPTM.testSteps[iTR].size(); iiTS++) {
 								predts = theApp.GetDTS(theApp.myFPTM.testSteps[iTR][iiTS].GetTime());
@@ -723,7 +749,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 								postdts = theApp.GetDTS(theApp.myFPTM.testSteps[iTR][iiTS].GetTime());
 								cs1.Format(L"%s Decrement TestStep %d by %d seconds from %s to %s. Decrementing associated events...", dts.GetString(), iiTS,(int) cts.GetTotalSeconds(),predts.GetString(), postdts.GetString());
 								m_status.AddString(cs1);
-								//cs1.Format(L"%s Decrementing Events...", dts);
+								// Decrementing Events...
 								// parse through testStep.trList to get event ids, then decrement event start times by cts
 								for (size_t ievent = 0; ievent < theApp.myFPTM.testSteps[iTR][iiTS].GetListSize(); ievent++){
 									ti = theApp.myFPTM.testSteps[iTR][iiTS].GetListEventID(ievent);
@@ -734,7 +760,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 							}
 						} else {
 							switch (rti) {
-								case 0: cs1.Format(L"%s Timer 2: Test Step %s Evaluation fails (cause %d Parameters indicate failure), continuing test step.", dts.GetString(), testStepLabel.GetString(), rti); break;
+								case  0: cs1.Format(L"%s Timer 2: Test Step %s Evaluation fails (cause %d Parameters indicate failure), continuing test step.", dts.GetString(), testStepLabel.GetString(), rti); break;
 								case -1: cs1.Format(L"%s Timer 2: Test Step %s Evaluation fails (cause %d No test steps found), continuing test step.", dts.GetString(), testStepLabel.GetString(), rti); break;
 								case -2: cs1.Format(L"%s Timer 2: Test Step %s Evaluation fails (cause %d Past test steps), continuing test step.", dts.GetString(), testStepLabel.GetString(), rti); break;
 								case -3: cs1.Format(L"%s Timer 2: Test Step %s Evaluation fails (cause %d Test time has not started yet), continuing test step.", dts.GetString(), testStepLabel.GetString(), rti); break;
@@ -745,8 +771,8 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 							//break; // test step evaluation has failed, nothing further to check.
 							// MAG note break here exits Timer 2
 						}
-					} else {  // MAG 251203 note read steps (iTS is even ##) seem to be getting sent here? 
-						// TODO: After end of test interval! Run tests now. Remove the gap between now and time of test
+					} else {
+						// Note: After end of test interval! Run tests now. Remove the gap between now and time of test
 						// set interval so it ends now
 						cts = tnow - tevent;  // get interval since test start
 						if (cts != tspan) {
@@ -763,144 +789,139 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 					tevent = theApp.myFPTM.testSteps[iTR][iTS].GetTime();
 					tspan = theApp.myFPTM.testSteps[iTR][iTS].GetTimeInterval();
 
+					// MAG note this has gotten very long and some of it should probably be moved to a new subroutine
 					// scan through current test step
-					// MAG will loop through correct iTS below //for(i=0; i < theApp.myFPTM.testSteps[iTR][iTS].GetListSize();i++)
-					//for (i = 0; (i < theApp.myFPTM.testSteps[theApp.myFPTM.TRactive].size())&&(testStepRun == 0); i++) 
-					{
-						cs1.Format(L"%s Timer 2: Run Test Step %c : %s. Scheduled start time %s.", 
-							dts.GetString(), 'A' + iTR, testStepLabel.GetString(), theApp.myFPTM.testSteps[iTR][iTS].GetTimeString().GetString());
+					cs1.Format(L"%s Timer 2: Run Test Step %c : %s. Scheduled start time %s.", 
+						dts.GetString(), 'A' + iTR, testStepLabel.GetString(), theApp.myFPTM.testSteps[iTR][iTS].GetTimeString().GetString());
+					m_status.AddString(cs1);
+
+					// check for overrun past end of event
+					cts = tnow - (tevent + tspan);
+
+					if (theApp.myFPTM.testSteps[iTR][iTS].GetStatus() == 1) {  // check if it's run, then skip if it has
+						cs1.Format(L"%s Exit Timer 2: Test has been run previously.", dts.GetString());
 						m_status.AddString(cs1);
+						theApp.myFPTM.SaveLogT3();
+						t3logSaved++;
+						break;
+					}
+					cts = theApp.myFPTM.testSteps[iTR][iTS].GetTime() - tnow;  // negative before time to run test
 
-						// check for overrun past end of event
-						cts = tnow - (tevent + tspan);
-
-						if (theApp.myFPTM.testSteps[iTR][iTS].GetStatus() == 1) {  // check if it's run, then skip if it has
-							cs1.Format(L"%s Exit Timer 2: Test has been run previously.", dts.GetString());
-							m_status.AddString(cs1);
-							theApp.myFPTM.SaveLogT3();  // MAG 251209 Move save T3 log from Timer 5 (add at all exit points)
-							t3logSaved++;
-							break;
+					// check if it's time to run the tests
+					if (tnow >= tevent + tspan) {  // found current testStep list
+						fname.Format(L"%s Start test step %s with %d events.", dts.GetString(), testStepLabel.GetString(), theApp.myFPTM.testSteps[iTR][iTS].GetListSize());
+						m_status.AddString(fname);
+						if (theApp.myFPTM.reportT2) {
+							sst << CT2A(fname) << std::endl;
+							theApp.myFPTM.reportT2 << sst.str();
+							sst.clear();
+							sst.str("");
 						}
-						cts = theApp.myFPTM.testSteps[iTR][iTS].GetTime() - tnow;  // negative before time to run test
+						ti = theApp.myFPTM.testSteps[iTR][iTS].GetListMinEvent(); // index of first event in test step
+						theApp.myFPTM.SetCurrentTestStep( theApp.myFPTM.TRlist[iTR][ti].GetTestStep() );  // used in T3 log
+						theApp.myFPTM.SetActiveColumn(theApp.myFPTM.TRlist[iTR][ti].GetSourceColumn());  // used in T3 log
+						DisplayLineStart = ti;
+						UpdateEvents();
 
-						// check if it's time to run the tests
-						if (tnow >= tevent + tspan) {  // found current testStep list
-							fname.Format(L"%S Start test step %s with %d events.", dtts, testStepLabel.GetString(), theApp.myFPTM.testSteps[iTR][iTS].GetListSize());
-							m_status.AddString(fname);
-							if (theApp.myFPTM.reportT2) {
-								sst << CT2A(fname) << std::endl;
-								theApp.myFPTM.reportT2 << sst.str();
-								sst.clear();
-								sst.str("");
+						// < run mathvars, events, tests, etc... > 
+						// Run MathVars
+						for (size_t pi = 0; pi < theApp.myFPTM.testSteps[iTR][iTS].mvList.size(); pi++) {
+							varIndex1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar1Index();
+							if ((varIndex1 < 0) || (varIndex1 >= (int)theApp.myFPTM.VARlist.size())) break; // MAG this should just exit for loop
+							varValue1 = theApp.myFPTM.VARlist[varIndex1].GetValue();
+
+							varIndex2 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar2Index();
+							if ((varIndex2 < 0) || (varIndex2 >= (int)theApp.myFPTM.VARlist.size())) {  // 2nd is a value not var
+								varValue2 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar2Value();
+							} else {	// retrieve VAR value
+								varValue2 = theApp.myFPTM.VARlist[varIndex2].GetValue();
 							}
-							ti = theApp.myFPTM.testSteps[iTR][iTS].GetListMinEvent(); // index of first event in test step
-							theApp.myFPTM.SetCurrentTestStep( theApp.myFPTM.TRlist[iTR][ti].GetTestStep() );  // used in T3 log
-							theApp.myFPTM.SetActiveColumn(theApp.myFPTM.TRlist[iTR][ti].GetSourceColumn());  // used in T3 log
-							DisplayLineStart = ti;//theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][ti].
-							UpdateEvents();
 
-							// < run mathvars, events, tests, etc... > 
-							// Run MathVars
-							for (size_t pi = 0; pi < theApp.myFPTM.testSteps[iTR][iTS].mvList.size(); pi++) {
-								varIndex1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar1Index();
-								if ((varIndex1 < 0) || (varIndex1 >= (int)theApp.myFPTM.VARlist.size())) break; // MAG this should just exit for loop
-								varValue1 = theApp.myFPTM.VARlist[varIndex1].GetValue();
+							// get operator and perform calculation
+							varOperator1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVarOperator();
+							switch (varOperator1) {
+								case 0: break;  // pass thru, no change
+								case 1: varValue1 += varValue2; break;
+								case 2: varValue1 -= varValue2; break;
+								case 3: varValue1 *= varValue2; break;
+								case 4: varValue1 /= varValue2; break;
+								case 5:
+									if (varValue1 == 0) break;
+									varValue1 = varValue2 / varValue1; break;
+								default:  // also no change to varValue1
+									break;
+							}
+							// write value to destination VAR
+							varIndex1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVarOutIndex();
+							if ((varIndex1 < 0) || (varIndex1 >= (int)theApp.myFPTM.VARlist.size())) break;
+							theApp.myFPTM.VARlist[varIndex1].SetValue(varValue1);
+						}  // finish MathVars
 
-								varIndex2 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar2Index();
-								if ((varIndex2 < 0) || (varIndex2 >= (int)theApp.myFPTM.VARlist.size())) {  // 2nd is a value not var
-									varValue2 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVar2Value();
-								} else {	// retrieve VAR value
-									varValue2 = theApp.myFPTM.VARlist[varIndex2].GetValue();
-								}
-
-								// get operator and perform calculation
-								varOperator1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVarOperator();
-								switch (varOperator1) {
-									case 0: break;  // pass thru, no change
-									case 1: varValue1 += varValue2; break;
-									case 2: varValue1 -= varValue2; break;
-									case 3: varValue1 *= varValue2; break;
-									case 4: varValue1 /= varValue2; break;
-									case 5:
-										if (varValue1 == 0) break;
-										varValue1 = varValue2 / varValue1; break;
-									default:  // also no change to varValue1
-										break;
-								}
-								// write value to destination VAR
-								varIndex1 = theApp.myFPTM.testSteps[iTR][iTS].mvList[pi].GetVarOutIndex();
-								if ((varIndex1 < 0) || (varIndex1 >= (int)theApp.myFPTM.VARlist.size())) break;
-								theApp.myFPTM.VARlist[varIndex1].SetValue(varValue1);
-							}  // finish MathVars
-
-							failList.clear();
-							// Run Events
-							for (int j = 0; j < (int)theApp.myFPTM.testSteps[iTR][iTS].GetListSize(); j++) {
-								triggerEvent = theApp.myFPTM.testSteps[iTR][iTS].GetListEventID(j);
-								if (triggerEvent == -1) {
-									cs1.Format(L"%s ERROR: Invalid triggerEvent in OnTimer. Index %d Block %d Step %d",dts.GetString(),j, iTR, iTS);
-									m_status.AddString(cs1);
-									continue;
-								}
-								runResult = theApp.myFPTM.RunRequest(triggerEvent);
-								if (runResult == 0) {
-									failList.push_back(triggerEvent);
-									cs1.Format(L"%s Note: RunRequest with triggerEvent %d fail with result 0. Block %d Step %d", dts.GetString(), triggerEvent, iTR, iTS);
-								}
-								tpast++;
-								evRunThisCycle.push_back(triggerEvent);
-								//add test id to testsRun....
-								if (theApp.myFPTM.TRlist[iTR][triggerEvent].GetRunTest() >= 0) {
-									testsToRunThisCycle.push_back(theApp.myFPTM.TRlist[iTR][triggerEvent].GetRunTest());
-								}
-								// MAG 191002 add these lines to update the display position
-								//DisplayLineStart = i;
-								UpdateEvents();
-							}  // finish events
-							if (failList.size() > 0) {
-								cs1.Format ( L"%s Rerun %d failed requests:", dts.GetString(), failList.size());
+						failList.clear();
+						
+						// Run Events
+						for (int j = 0; j < (int)theApp.myFPTM.testSteps[iTR][iTS].GetListSize(); j++) {
+							triggerEvent = theApp.myFPTM.testSteps[iTR][iTS].GetListEventID(j);
+							if (triggerEvent == -1) {
+								cs1.Format(L"%s ERROR: Invalid triggerEvent in OnTimer. Index %d Block %d Step %d",dts.GetString(),j, iTR, iTS);
 								m_status.AddString(cs1);
-								for (size_t j = 0; j < failList.size(); j++)
-								{
-									runResult = theApp.myFPTM.RunRequest(failList[j]);
-									cs1.Format(L"%s Rerun failed request %d. Status %d", dts.GetString(), failList[j], runResult);
-									m_status.AddString(cs1);
-								}
+								continue;
+							}
+							runResult = theApp.myFPTM.RunRequest(triggerEvent);
+							if (runResult == 0) {
+								failList.push_back(triggerEvent);
+								cs1.Format(L"%s Note: RunRequest with triggerEvent %d fail with result 0. Block %d Step %d", dts.GetString(), triggerEvent, iTR, iTS);
+							}
+							tpast++;
+							evRunThisCycle.push_back(triggerEvent);
+							//add test id to testsRun....
+							if (theApp.myFPTM.TRlist[iTR][triggerEvent].GetRunTest() >= 0) {
+								testsToRunThisCycle.push_back(theApp.myFPTM.TRlist[iTR][triggerEvent].GetRunTest());
 							}
 
-							theApp.myFPTM.testSteps[iTR][iTS].SetStatus(1);
-							testStepRun = 1;
+							UpdateEvents();
+						}  // finish events
 
-							endTestStep = 1; // signal to end current test step, run tests, increment TSactive
-							cs1.Format(L"%s Set signal to end test step. Test step events have been processed.", theApp.GetDTS(NULL).GetString());// dts.GetString());
+						if (failList.size() > 0) {
+							cs1.Format ( L"%s Rerun %d failed requests:", dts.GetString(), failList.size());
 							m_status.AddString(cs1);
-						} else {  // There is no test step evaluation, and the time is during the span of the test step
-							cs1.Format(L"%s Timer 2: Step end time %s not met. Flag set to Exit Timer 2.", theApp.GetDTS(NULL).GetString(),theApp.GetDTS(tevent+tspan).GetString());
-							m_status.AddString(cs1);
-							exitFlag = 1; // delay exit until after periodic events!
-							//break;
-						}// endif time >= test step start time
-
-						if (exitFlag == 1) {
-							cs1.Format(L"%s Timer 2: Exit on flag.", dts.GetString());
-							m_status.AddString(cs1);
-							theApp.myFPTM.SaveLogT3();  // MAG 251209 Move save T3 log from Timer 5 (add at all exit points)
-							t3logSaved++;
-							break;
+							for (size_t j = 0; j < failList.size(); j++)
+							{
+								runResult = theApp.myFPTM.RunRequest(failList[j]);
+								cs1.Format(L"%s Rerun failed request %d. Status %d", dts.GetString(), failList[j], runResult);
+								m_status.AddString(cs1);
+							}
 						}
 
-					}  // end xxx loop xxx through testSteps
-				} else {  // using TRlist directly
+						theApp.myFPTM.testSteps[iTR][iTS].SetStatus(1);
+						testStepRun = 1;
+
+						endTestStep = 1; // signal to end current test step, run tests, increment TSactive
+						cs1.Format(L"%s Set signal to end test step. Test step events have been processed.", theApp.GetDTS(NULL).GetString());// dts.GetString());
+						m_status.AddString(cs1);
+					} else {  // There is no test step evaluation, and the time is during the span of the test step
+						cs1.Format(L"%s Timer 2: Step end time %s not met. Flag set to Exit Timer 2.", theApp.GetDTS(NULL).GetString(),theApp.GetDTS(tevent+tspan).GetString());
+						m_status.AddString(cs1);
+						exitFlag = 1; // delay exit until after periodic events!
+					} // endif time >= test step start time
+
+					if (exitFlag == 1) {
+						cs1.Format(L"%s Timer 2: Exit on flag.", dts.GetString());
+						m_status.AddString(cs1);
+						theApp.myFPTM.SaveLogT3();  // MAG 251209 Move save T3 log from Timer 5 (add at all exit points)
+						t3logSaved++;
+						break;
+					}
+				} else {  // using TRlist directly (old non-script file method)
 					cs1.Format(L"%s Timer 2: No test step found, processing Event list.", dts.GetString());
 					m_status.AddString(cs1);
 					for (i = 0; i < theApp.myFPTM.TRlist[iTR].size(); i++) {
 						if (tnow == theApp.myFPTM.TRlist[iTR][i].GetEventTime()) {
 							timestring.Format(L"Start event %d", i);
-							m_status.AddString(timestring);
+							m_status.AddStringTS(timestring);
 							runResult = theApp.myFPTM.RunRequest(i);
 							tpast++;
 							evRunThisCycle.push_back(i);
-							// MAG 191002 add these lines to update the display position
 							UpdateEvents();
 						}
 						if (tnow > theApp.myFPTM.TRlist[iTR][i].GetEventTime()) tpast++;
@@ -916,13 +937,6 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 					theApp.myFPTM.RunTest(testsToRunThisCycle[i]);
 				}
 				testsToRunThisCycle.clear();
-#ifdef USEAFDD
-				if (tpast == theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size()) {
-					if ((theApp.myFPTM.TRlistRepeat > 0) && (theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][0].GetEventTime() < tnow)) {  // whoops, went past list w/o resetting
-						theApp.myFPTM.ResetDelay(theApp.myFPTM.TRlistRepeat);
-					}
-				}
-#else
 				if (t3logSaved == 0) {  // MAG add this save point as else step count is incremented before log is saved!
 					theApp.myFPTM.SaveLogT3();
 					t3logSaved++;
@@ -950,12 +964,12 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 				// This moves to next test list (i.e. Section A -> B) by incrementing TRlist or ending
 				if(endTestStep == 2){
 					// stop timers
-					// done below if necessary SetTimer(NEXTLIST, 5, NULL); // set timer to start next cycle
+					// done below if necessary SetTimer(NEXTLIST, 5, nullptr); // set timer to start next cycle
 					KillTimer(2);
 					KillTimer(4);
 					KillTimer(5);
 					KillTimer(RAMPTIMER);
-					fname.Format(L"%S Timers stopped- past all test steps for Test Block %c.", dtts,'A' + theApp.myFPTM.TRactive);
+					fname.Format(L"%s Timers stopped- past all test steps for Test Block %c.", dts.GetString(), 'A' + theApp.myFPTM.TRactive);
 					m_status.AddString(fname);
 				
 					if (theApp.myFPTM.TRlistRepeat == 1) {
@@ -965,9 +979,9 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 						OnBnClickedStart();	// restart stuff happening...
 					} else {  // if multiple lists loaded move to next one
 						theApp.myFPTM.RunTests();  // print summary of test results
-						SetTimer(NEXTLIST, 5, NULL); // set timer to start next cycle, increments TRactive etc. OR the finish up reporting for last cycle
+						SetTimer(NEXTLIST, 5, nullptr); // set timer to start next cycle, increments TRactive etc. OR the finish up reporting for last cycle
 						if (iTR < (int)theApp.myFPTM.TRlist.size() - 1) {  // not at end of list yet
-							fname.Format(L"%S Set timer to start test block %c...", dtts, 'A' + iTR + 1);
+							fname.Format(L"%s Set timer to start test block %c...", dts.GetString(), 'A' + iTR + 1);
 							sst << CT2A(fname) << std::endl;
 							theApp.myFPTM.reportT2 << sst.str();
 							m_status.AddString(fname);
@@ -979,11 +993,18 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 					}
 					// NOTE check for end of all tests is in next section
 				}  // end if endTestStep
-#endif			
+
 				m_status.SetCurSel(m_status.GetCount() - 1);
 			}
+			catch (const std::exception& e) {
+				std::stringstream ss1;
+				m_status.AddStringTS(L"ERROR: Caught exception in OnTimer (Case 2)!");
+				ss1 << "ERROR: " << e.what();
+				cs1 = ss1.str().c_str();
+				m_status.AddStringTS(cs1);
+			}
 			catch (...) {
-				m_status.AddString(L"ERROR: Caught exception in OnTimer::Case 2!");
+				m_status.AddStringTS(L"ERROR: Caught exception in OnTimer (Case 2)!");
 			}
 			m_status.SetCurSel(m_status.GetCount() - 1);
 			CDialog::OnTimer(nIDEvent); // MAG 161006 changed from CDialogEX
@@ -1002,15 +1023,15 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 			cs1.Format(L"%s Enter Timer 3: Enter Alignment Timer 2 Block %c Step %d. Start Timer 5. Exit Timer 3. Pass through to Timer 5:", dts.GetString(), 'A' + iTR, iTS);
 			m_status.AddString(cs1);
 
-			SetTimer(5, 10000,NULL);
+			SetTimer(5, 10000,nullptr);
 			KillTimer(3);
-			// fall through to case 5
+			// fall through to case 5 no break
 			// end case 3
 
 		case 5: // MAG Screen capture timer (10s) AND reporting log 3 timer AND Periodic value processing AND check for event tests
-			if (theApp.myFPTM.LaunchState == 0) break;
+			if (theApp.myFPTM.GetLaunchState() == 0) break;
 
-			if ((theApp.myFPTM.LaunchState == 1) && (theApp.myFPTM.setScreenCapture == 1)) {
+			if ((theApp.myFPTM.GetLaunchState() == 1) && (theApp.myFPTM.setScreenCapture == 1)) {
 				m_status.SetTopIndex(m_status.GetCount() - 1);
 				fname.Format(L"FPTM screen %02d%02d%02d-%02d%02d%02d.bmp", tnow.GetMonth(), tnow.GetDay(), tnow.GetYear() - 2000, tnow.GetHour(), tnow.GetMinute(), tnow.GetSecond());
 				CaptureScreenImage(this->GetSafeHwnd(),fname);
@@ -1029,8 +1050,8 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 				if (theApp.myFPTM.TRlist[iTR][triggerEvent].GetRW() != 0) continue;  // only doing READS
 				runResult = theApp.myFPTM.RunRequest(triggerEvent);
 				if (runResult == 0) failList.push_back(triggerEvent);
-
 			}
+			UpdateEvents();  // MAG 261015 moved from RunRequest
 			if (failList.size() > 0) {
 				cs1.Format(L"%s T5 Rerun %d failed requests:", dts.GetString(), failList.size());
 				m_status.AddString(cs1);
@@ -1089,12 +1110,20 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 					if (theApp.myFPTM.rampList.size() == 0) KillTimer(RAMPTIMER);
 				}
 			}
+			catch (const std::exception& e) {
+				std::stringstream ss1;
+				m_status.AddStringTS(L"ERROR: Caught exception in OnTimer (Case RT)!");
+				ss1 << "ERROR: " << e.what();
+				cs1 = ss1.str().c_str();
+				m_status.AddStringTS(cs1);
+			}
 			catch (...) {
-				m_status.AddString(L"ERROR: Caught exception in OnTime::RampTimer!");
+				m_status.AddStringTS(L"ERROR: Caught exception in OnTime (Case RT)!");
 			}
 			m_status.SetCurSel(m_status.GetCount() - 1);
 			CDialog::OnTimer(nIDEvent); // MAG 161006 changed from CDialogEX
 			break;
+
 		case NEXTLIST:  // move to next TRlist
 			cs1.Format(L"%s Enter NEXTLIST timer.", dts.GetString());
 			m_status.AddString(cs1);
@@ -1103,19 +1132,26 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 			DisplayLineStart = 0;
 
 			if(iTR < (int)theApp.myFPTM.TRlist.size() - 1){	// more test sections remain to test
-				fname.Format(L"%S Block %c completed. Start Block %c.", dtts, 'A' + iTR, 'A' + iTR + 1);
+				fname.Format(L"%s Block %c completed. Start Block %c.", dts.GetString(), 'A' + iTR, 'A' + iTR + 1);
 				m_status.AddString(fname);
 
 				theApp.myFPTM.ChangeActiveTRlist(1);	// bump up TRactive
 				OnBnClickedResettimes();  
 				theApp.myFPTM.SetStartState();
-				SetTimer(4, (60 - tnow.GetSecond()) * 1000, NULL);	// set timer to start at next minute
+				SetTimer(4, (60 - tnow.GetSecond()) * 1000, nullptr);	// set timer to start at next minute
 			} else { 
-				fname.Format(L"%S Test Block %c completed. This was the final Test Block.", dtts,'A' + iTR);
+				fname.Format(L"%s Test Block %c completed. This was the final Test Block.", dts.GetString(), 'A' + iTR);
 				m_status.AddString(fname);
-				theApp.myFPTM.LaunchState = 0;
+				theApp.myFPTM.SetLaunchState(0);
 				cs1.Format(L"%s All Test Blocks have been processed. The test is over.",dts.GetString());
 				m_status.AddString(cs1);
+				if (timer2events > 0) {
+					cs1.Format(L"%s NOTE: There were %d timer misalignment events. max length %d cycles. Verify run is valid.", dts.GetString(), timer2events, timer2max);
+					m_status.AddString(cs1);
+					for (auto iit = timer2steps.begin(); iit != timer2steps.end(); ++iit){
+						m_status.AddString(CString(iit->c_str()));
+					}
+				}
 				KillTimer(2);
 				KillTimer(4);
 				KillTimer(5);
@@ -1129,7 +1165,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 			m_status.AddString(cs1);
 #endif
 			OnFileSavestatuswindowAuto();  // save contents of status window
-			break;
+			break;  // end NEXTLIST
 		default:
 			break;
 	} // end timer switch
@@ -1140,7 +1176,6 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 
 // MAG Function is called when start button is pressed and between test script blocks
 // Function sets start time for each event and test script step, and sets Model Start Time.
-// Gemchecked
 void 
 CFPTMDlg::OnBnClickedResettimes()
 {
@@ -1159,17 +1194,17 @@ CFPTMDlg::OnBnClickedResettimes()
 
 	dts = theApp.GetDTS();
 	if (theApp.myFPTM.TRlist.size() == 0) {
-		m_status.AddString(L"ERROR: There is no active event list. Add events to start event timer.");
+		m_status.AddStringTS(L"ERROR: There is no active event list. Add events to start event timer.");
 		return;
 	}
 
 	if (((int)theApp.myFPTM.TRlist.size() < iTR)||(iTR < 0)) {	// list length problem
-		m_status.AddString(L"ERROR: There is a logic problem. Please restart the FPTM.");
+		m_status.AddStringTS(L"ERROR: There is a logic problem. Please restart the FPTM.");
 		return;
 	}
 
 	if (theApp.myFPTM.TRlist[iTR].size() == 0) {	// there is no active test list
-		m_status.AddString(L"ERROR: There is no active event list. Add events to start event timer.");
+		m_status.AddStringTS(L"ERROR: There is no active event list. Add events to start event timer.");
 		return;
 	}
 
@@ -1210,6 +1245,8 @@ CFPTMDlg::OnBnClickedResettimes()
 			m_status.AddString(cs1);
 		}
 	}
+	cs1.Format(L"%s: All test step times have been updated.", dts.GetString());
+	m_status.AddString(cs1);
 	m_status.SetRedraw(TRUE);
 	m_status.Invalidate();
 	m_status.SetCurSel(m_status.GetCount());
@@ -1221,7 +1258,6 @@ CFPTMDlg::OnBnClickedResettimes()
 
 
 // Adds an event to the current event list. Note there is mo maximum length for this list.
-// Gemchecked
 void 
 CFPTMDlg::OnBnClickedAddevent()
 {
@@ -1236,7 +1272,7 @@ CFPTMDlg::OnBnClickedAddevent()
 
 	// check that TRactive doesn't exceed the TRlist array size
 	if (theApp.myFPTM.TRactive >= (int)theApp.myFPTM.TRlist.size()) {
-		m_status.AddString(L"ERROR: There is a logic error. Please restart the FPTM.");
+		m_status.AddStringTS(L"ERROR: There is a logic error. Please restart the FPTM.");
 		return;
 	}
 
@@ -1251,7 +1287,7 @@ CFPTMDlg::OnBnClickedAddevent()
 	} else {
 		cs.Format(L"There was a problem adding a new event to the event list.  There remains %d events.", theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size());
 	}
-	m_status.AddString(cs);
+	m_status.AddStringTS(cs);
 	DisplayLineStart = theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size() - DISPLAY_LINES;
 	if (DisplayLineStart < 0) DisplayLineStart = 0;
 	UpdateEvents();
@@ -1327,18 +1363,6 @@ CFPTMDlg::UpdateDevices()
 		snet = theApp.myFPTM.BACnetList[j].GetNet();
 
 		ds2.Format(L"DevID %d", theApp.myFPTM.BACnetList[j].GetDevObjInst());
-		// MAG 260326 Modify display to only show Device Object ID (line above)
-		/*if (devip[0] > 0) {  // if the device has an IP address, so does the router
-			if (router[0] > 0){
-				ds2.Format(L"%03d.%03d.%03d.%03d / net %d / %03d.%03d.%03d.%03d", devip[0], devip[1], devip[2], devip[3], snet, routerip[0], routerip[1], routerip[2], routerip[3]);
-			} else {  // no router
-				ds2.Format(L"%03d.%03d.%03d.%03d", devip[0], devip[1], devip[2], devip[3]);
-			}
-		} else if (routerip[0] > 0){  // router IP, device MAC
-			ds2.Format(L"%S / net %d / %03d.%03d.%03d.%03d", mac, snet, routerip[0], routerip[1], routerip[2], routerip[3]);
-		} else {	// device and router use MAC
-			ds2.Format(L"%S / net %d / %S", mac, snet, router);
-		}*/
 
 		theApp.myFPTM.BACnetList[j].GetDeviceLabel(devlabel);
 		if (strlen(devlabel) > 0){
@@ -1354,9 +1378,10 @@ CFPTMDlg::UpdateDevices()
 	}
 
 	return;
-}
+}  // end UpdateDevices
 
 
+// MAG this handles when the up/down arrows for the main display are clicked.
 void
 CFPTMDlg::OnDeltaposLinespin(NMHDR *pNMHDR, LRESULT *pResult)
 {
@@ -1381,6 +1406,7 @@ CFPTMDlg::OnDeltaposLinespin(NMHDR *pNMHDR, LRESULT *pResult)
 }
 
 
+// MAG this saves the config to an XML file, called from file menu
 void
 CFPTMDlg::OnFileSavetofile()
 {
@@ -1397,19 +1423,19 @@ CFPTMDlg::OnFileSavetofile()
 			CT2A path_str(pathName);
 
 			if (theApp.myFPTM.SaveToFile(path_str.m_psz) != EXIT_SUCCESS) {
-				m_status.AddString(L"ERROR: could not save config file.");
+				m_status.AddStringTS(L"ERROR: could not save config file.");
 			}
 		}
 	}
 	catch (const std::exception& e) {
 		// Log the error message
 		CString err;
-		m_status.AddString(L"ERROR: Caught exception in OnFileSavetofile!");
+		m_status.AddStringTS(L"ERROR: Caught exception in OnFileSavetofile!");
 		err.Format(L"ERROR: %S", e.what());
-		m_status.AddString(err);
+		m_status.AddStringTS(err);
 	}
 	catch (...){
-		m_status.AddString(L"Problem opening save file dialog- try again.");
+		m_status.AddStringTS(L"Problem opening save file dialog- try again.");
 	}
 
 	return;
@@ -1424,7 +1450,7 @@ CFPTMDlg::OnFileReadfromfile()
 	CString			pathName;
 	std::wifstream	ofop;
 
-	CFileDialog fileDlg(FALSE, L"xml", pathName, OFN_FILEMUSTEXIST || OFN_READONLY, L"XML Files (*.xml)|*.xml||");
+	CFileDialog fileDlg(TRUE, L"xml", pathName, OFN_FILEMUSTEXIST || OFN_READONLY, L"XML Files (*.xml)|*.xml||");
 
 	try{
 		if (fileDlg.DoModal() == IDOK) {
@@ -1432,27 +1458,33 @@ CFPTMDlg::OnFileReadfromfile()
 			CT2A path_str(pathName);
 
 			if (theApp.myFPTM.ReadFromFile(path_str.m_psz) == 1){
-				m_status.AddString(L"Config read from file (no error):");
+				m_status.AddStringTS(L"Config read from file (no error):");
+				if (theApp.myFPTM.TRlist.size() > 0) OnBnClickedResettimes();	// MAG 261207 add this
+				FillStepJumper();
+				UpdateEvents();
 			} else {
-				m_status.AddString(L"Error reading config file.");
+				m_status.AddStringTS(L"Error reading config file.");
 			}
 		}
 	} 
 	catch (const std::exception& e) {
 		// Log the error message
 		CString err;
-		m_status.AddString(L"ERROR: Caught exception in OnFileReadfromfile!");
+		m_status.AddStringTS(L"ERROR: Caught exception in OnFileReadfromfile!");
 		err.Format(L"ERROR: %S", e.what());
-		m_status.AddString(err);
+		m_status.AddStringTS(err);
 	}
 	catch (...){
-		m_status.AddString(L"Problem opening read file dialog- try again.");
+		m_status.AddStringTS(L"Problem opening read file dialog- try again.");
 	}
+
+	m_status.SetCurSel(m_status.GetCount() - 1);
 
 	return;
 }
 
 
+// Called from Set Save File button, not from file menu
 void 
 CFPTMDlg::OnBnClickedSetsavefile()
 {
@@ -1472,12 +1504,12 @@ CFPTMDlg::OnBnClickedSetsavefile()
 	catch (const std::exception& e) {
 		// Log the error message
 		CString err;
-		m_status.AddString(L"ERROR: Caught exception in OnBnClickedSetsavefile!");
+		m_status.AddStringTS(L"ERROR: Caught exception in OnBnClickedSetsavefile!");
 		err.Format(L"ERROR: %S", e.what());
-		m_status.AddString(err);
+		m_status.AddStringTS(err);
 	}
 	catch (...) {
-		m_status.AddString(L"ERROR: Exception in OnBnClickedSetsavefile. Problem opening read file dialog- try again.");
+		m_status.AddStringTS(L"ERROR: Exception in OnBnClickedSetsavefile. Problem opening read file dialog- try again.");
 	}
 
 	return;
@@ -1533,7 +1565,7 @@ CFPTMDlg::OnFileResetvalues()
 	// TODO: Add your command handler code here
 	if (theApp.myFPTM.TRlist.size() == 0) return;
 
-	m_status.AddString(L"Resetting all values in event list to controller default.");
+	m_status.AddStringTS(L"Resetting all values in event list to controller default.");
 	for (size_t i = 0; i < theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size(); i++){
 		theApp.myFPTM.RunReset(i);
 	}
@@ -1546,16 +1578,9 @@ void
 CFPTMDlg::OnRuntimeoptionsSendoutofservice()
 {
 	// TODO: Add your command handler code here
+	
 	// NOTE function deprecated
-	//CMenu* mmenu = GetMenu();
-	//CMenu* submenu = mmenu->GetSubMenu(1); 
-	//UINT state = submenu->GetMenuState(ID_RUNTIMEOPTIONS_SENDOUTOFSERVICE, MF_BYCOMMAND);
-	//if (state & MF_CHECKED)
-	//	submenu->CheckMenuItem(ID_RUNTIMEOPTIONS_SENDOUTOFSERVICE, MF_UNCHECKED | MF_BYCOMMAND);
-	//else
-	//	submenu->CheckMenuItem(ID_RUNTIMEOPTIONS_SENDOUTOFSERVICE, MF_CHECKED | MF_BYCOMMAND);
-	//theApp.myFPTM.SetSendOutOfService();
-
+	
 	return;
 }
 
@@ -1578,7 +1603,7 @@ CFPTMDlg::SetPriorityLevelMenu(int newLevel)
 	theApp.myFPTM.SetWritePriorityLevel(newLevel);
 
 	cs1.Format(L"Settings change: Set write priority level from %d to %d.", prLevel, newLevel);
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 
 	return;
 }
@@ -1807,7 +1832,7 @@ CFPTMDlg::SetSendOutOfServiceMenu(int objid)
 		setoos->CheckMenuItem(guiid, MF_CHECKED | MF_BYCOMMAND);
 		cs1.Format(L"Settings change: Out-of-service IS sent before write command for object %S.", objtype);
 	}
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 
 	return;
 }
@@ -1908,10 +1933,15 @@ CFPTMDlg::OnRuntimeoptionsRepeateventlist()
 {
 	// TODO: Add your command handler code here
 	CMenu* mmenu = GetMenu();
-	CMenu* submenu = mmenu->GetSubMenu(1);	// settings
+	CMenu* submenu = nullptr;
+	UINT state = 0;
 	CString cs1;
 
-	UINT state = submenu->GetMenuState(ID_RUNTIMEOPTIONS_REPEATEVENTLIST, MF_BYCOMMAND);
+	if (mmenu == nullptr) return;
+	submenu = mmenu->GetSubMenu(1);	// settings
+	if (submenu == nullptr) return;
+	state = submenu->GetMenuState(ID_RUNTIMEOPTIONS_REPEATEVENTLIST, MF_BYCOMMAND);
+
 	if (state & MF_CHECKED){
 		submenu->CheckMenuItem(ID_RUNTIMEOPTIONS_REPEATEVENTLIST, MF_UNCHECKED | MF_BYCOMMAND);
 		theApp.myFPTM.SetListRepeat(0);
@@ -1921,7 +1951,7 @@ CFPTMDlg::OnRuntimeoptionsRepeateventlist()
 		theApp.myFPTM.SetListRepeat(1);
 		cs1.Format(L"Settings change: Event loop WILL loop.");
 	}
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 
 	return;
 }
@@ -1944,7 +1974,7 @@ CFPTMDlg::OnClose()
 	// TODO: Add your message handler code here and/or call default
 	// NOTE parallel code in OnBnClickedOk
 	if (AfxMessageBox(L"Do you want to exit the FPTM?", MB_YESNO) == IDYES){
-		CDialog::OnClose(); // MAG 161006 changed from CDialogEX
+		CDialog::OnClose();
 	} else { 
 		if (theApp.myFPTM.TRlist.size() > 0) {
 			for (size_t i = 0; i < theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size(); i++) {
@@ -1965,21 +1995,36 @@ CFPTMDlg::OnDropFiles(HDROP hDropInfo)
 	int filecount = 0;
 	int i = 0;
 	int j = 0;
-	TCHAR filename[MAX_PATH];
-	char filename2[MAX_PATH];
+	TCHAR filename[2*MAX_PATH] = {};  // MAG note 2* for testing, MFC currently won't call DropFiles for files with path > MAX_PATH
+	char filename2[2*MAX_PATH] = {};
 	CString fb;
 
 	filecount = DragQueryFile(hDropInfo, 0xFFFFFFFF, filename, MAX_PATH);
 	
 	for (i = 0; i < filecount; i++){
-		j = DragQueryFile(hDropInfo, i, filename, MAX_PATH);
+		j = DragQueryFile(hDropInfo, i, filename, 2*MAX_PATH);
+		if (j > MAX_PATH) {  // MAG 261207 add test - don't expect this to be called, but need to test for it
+			fb.Format(L"NOTE: Long file name returned for dropped file %d, length %d.", i, j);
+			m_status.AddStringTS(fb);
+		}
+		if (j == 0) {
+			fb.Format(L"ERROR: Could not read dropped file %d name!",i);
+			m_status.AddStringTS(fb);
+			m_status.SetCurSel(m_status.GetCount() - 1);
+			return;
+		}
 
-		WideCharToMultiByte(CP_ACP, 0, filename, MAX_PATH, filename2, MAX_PATH,NULL,NULL);
+		WideCharToMultiByte(CP_ACP, 0, filename, 2*MAX_PATH, filename2, 2*MAX_PATH,nullptr,nullptr);
 		j = strlen(filename2);
-		if (j <= 0) return;
+		if (j <= 0) {
+			m_status.AddStringTS(L"ERROR: Could not read dropped file name!");
+			m_status.SetCurSel(m_status.GetCount() - 1);
+			return;
+		}
 		fb = filename2;
 		if (fb.Right(3).MakeUpper().Compare(L"XML") != 0) {
-			m_status.AddString(L"ERROR: Invalid file type entered.");
+			m_status.AddStringTS(L"ERROR: Invalid file type entered.");
+			m_status.SetCurSel(m_status.GetCount() - 1);
 			return;
 		}
 		j = theApp.myFPTM.ReadFromFile(filename2);
@@ -1990,6 +2035,7 @@ CFPTMDlg::OnDropFiles(HDROP hDropInfo)
 	}
 	m_status.SetCurSel(m_status.GetCount() - 1);
 	FillStepJumper();
+	if(theApp.myFPTM.TRlist.size() > 0) OnBnClickedResettimes();	// MAG 261207 add this- update display if there's events
 	UpdateEvents();
 
 	CDialog::OnDropFiles(hDropInfo);
@@ -1998,7 +2044,7 @@ CFPTMDlg::OnDropFiles(HDROP hDropInfo)
 }
 
 
-// MAG 170519 add function
+// MAG 170519 add function for debugging
 //  Purpose: to fill TRList with data to help debug AFDD
 void 
 CFPTMDlg::OnBnClickedDebugTestData()
@@ -2034,10 +2080,6 @@ void
 CFPTMDlg::OnBnClickedSendData()
 {
 	// TODO: Add your control notification handler code here
-#ifdef USEAFDD
-	theApp.myFPTM.SendDataAFDD();
-#endif
-	//CaptureScreenImage(this->GetSafeHwnd());
 	OnBnClickedDebugTestData();  // updates changed values
 
 	return;
@@ -2049,14 +2091,14 @@ CFPTMDlg::OnRuntimeoptionsDisplayvariables()
 {
 	// TODO: Add your command handler code here
 	CString cs1;
-	std::vector<FPvar>::iterator it;
+	std::vector<FPvar>::iterator it{};
 	char lab1[250] = {};
 
 	if (theApp.myFPTM.VARlist.size() > 0) {
 		for (it = theApp.myFPTM.VARlist.begin(); it != theApp.myFPTM.VARlist.end(); it++){
 			it->GetLabel(lab1);
 			cs1.Format(L"Variable name: '%S' : Value: %f", lab1, it->GetValue());
-			m_status.AddString(cs1);
+			m_status.AddStringTS(cs1);
 		}
 	}
 
@@ -2090,7 +2132,7 @@ CFPTMDlg::OnFileSavestatuswindow()
 			ofop.open(pathName, std::ios::out);
 		}
 		if (!ofop.is_open()) {
-			theApp.m_BACdlg->m_status.AddString(L"ERROR could not open file. Status window contents were not saved.");
+			theApp.m_BACdlg->m_status.AddStringTS(L"ERROR could not open file. Status window contents were not saved.");
 			return;
 		}
 		
@@ -2100,20 +2142,20 @@ CFPTMDlg::OnFileSavestatuswindow()
 				ofop << cs1.GetString() << std::endl;
 			}
 			ofop.close();
-			m_status.AddString(L"Status file has been saved.");
+			m_status.AddStringTS(L"Status file has been saved.");
 		} else {
-			m_status.AddString(L"Error saving status file.");
+			m_status.AddStringTS(L"Error saving status file.");
 		}
 	}
 	catch (const std::exception& e) {
 		std::stringstream ss1;
-		m_status.AddString(L"ERROR: Caught exception in OnFileSavestatuswindow!");
+		m_status.AddStringTS(L"ERROR: Caught exception in OnFileSavestatuswindow!");
 		ss1 << "ERROR: " << e.what();
 		cs1 = ss1.str().c_str();
-		m_status.AddString(cs1);
+		m_status.AddStringTS(cs1);
 	}
 	catch (...) {
-		m_status.AddString(L"Problem opening read file dialog- try again.");
+		m_status.AddStringTS(L"Problem opening read file dialog- try again.");
 	}
 	m_status.SetCurSel(m_status.GetCount() - 1);
 
@@ -2123,7 +2165,6 @@ CFPTMDlg::OnFileSavestatuswindow()
 
 // MAG 250821
 // Copied shamelessly from OnFileSavestatuswindow
-// Gemchecked
 void
 CFPTMDlg::OnFileSavestatuswindowAuto()
 {
@@ -2151,20 +2192,20 @@ CFPTMDlg::OnFileSavestatuswindowAuto()
 			}
 			ofop.close();
 			cwait.Restore();
-			m_status.AddString(L"Status window file has been autosaved.");
+			m_status.AddStringTS(L"Status window file has been autosaved.");
 		} else {
-			m_status.AddString(L"Error autosaving status window file.");
+			m_status.AddStringTS(L"Error autosaving status window file.");
 		}
 	}
 	catch (const std::exception& e) {
 		// Log the error message
 		CString err;
-		m_status.AddString(L"ERROR: Caught exception autosaving status window file!");
+		m_status.AddStringTS(L"ERROR: Caught exception autosaving status window file!");
 		err.Format(L"ERROR: %S", e.what());
-		m_status.AddString(err);
+		m_status.AddStringTS(err);
 	}
 	catch (...) {
-		m_status.AddString(L"ERROR: Problem autosaving status window file.");
+		m_status.AddStringTS(L"ERROR: Problem autosaving status window file.");
 	}
 	m_status.SetCurSel(m_status.GetCount() - 1);
 
@@ -2190,7 +2231,7 @@ CFPTMDlg::OnRuntimeoptionsCheckoos()
 		theApp.myFPTM.SetListRepeat(1);
 		cs1.Format(L"Settings change: Event loop WILL loop.");
 	}
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 
 	return;
 }
@@ -2244,6 +2285,7 @@ CFPTMDlg::FillStepJumper()
 }
 
 
+// This displays variable names and values in the status window.
 void 
 CFPTMDlg::OnConfigurationinformationVariables()
 {
@@ -2252,20 +2294,21 @@ CFPTMDlg::OnConfigurationinformationVariables()
 	int		i = 1;
 
 	if (theApp.myFPTM.VARlist.size() == 0) {
-		m_status.AddString(L"There are no variables defined.");
+		m_status.AddStringTS(L"There are no variables defined.");
 		return;
 	}
 	cs1.Format(L"There are %d variables:", theApp.myFPTM.VARlist.size());
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 	for (std::vector<FPvar>::iterator fpi = theApp.myFPTM.VARlist.begin(); fpi < theApp.myFPTM.VARlist.end(); fpi++){
 		cs1.Format(L"%02d Label: \"%S\"  Value %5.2f", i, fpi->GetLabel().c_str(), fpi->GetValue());
-		m_status.AddString(cs1);
+		m_status.AddStringTS(cs1);
 		i++;
 	}
-	m_status.AddString(L"--END LIST---");
+	m_status.AddStringTS(L"--END VARIABLE LIST---");
 }
 
 
+// This displays named points and some config info in the status window.
 void 
 CFPTMDlg::OnConfigurationinformationNamedpoints()
 {
@@ -2274,23 +2317,26 @@ CFPTMDlg::OnConfigurationinformationNamedpoints()
 	int		i = 1;
 
 	if (theApp.myFPTM.namedPointList.size() == 0) {
-		m_status.AddString(L"There are no named points.");
+		m_status.AddStringTS(L"There are no named points.");
 		return;
 	}
 
 	cs1.Format(L"There are %d named points:", theApp.myFPTM.namedPointList.size());
-	m_status.AddString(cs1);
+	m_status.AddStringTS(cs1);
 	for (std::vector<NamedPoint>::iterator fpi = theApp.myFPTM.namedPointList.begin(); fpi < theApp.myFPTM.namedPointList.end(); fpi++){
-		cs1.Format(L"%02d Dev: %02d Obj: %02d Inst: %02d Label: \"%S\"  Alias: \"%S\"", i, fpi->GetDevice(),fpi->GetBACnetObject(), fpi->GetInstance(),
-			fpi->GetLabel().c_str(), fpi->GetDescription().c_str());
-		m_status.AddString(cs1);
+		cs1.Format(L"%02d Dev: %02d Obj: %02d Inst: %02d Label: \"%S\"  Alias: \"%S\"  Description: \"%S\"",
+			i, fpi->GetDeviceID(),fpi->GetBACnetObject(), fpi->GetInstance(),
+			fpi->GetLabel().c_str(), fpi->GetAlias().c_str(), fpi->GetDescription().c_str());
+		m_status.AddStringTS(cs1);
 		i++;
 	}
-	m_status.AddString(L"--END LIST---");
+	m_status.AddStringTS(L"--END NAMED POINT LIST---");
+	m_status.SetCurSel(m_status.GetCount() - 1);
 }
 
 
-void 
+// This displays info about tests and some info about them in the status window.
+void
 CFPTMDlg::OnConfigurationinformationTests()
 {
 	// TODO: Add your command handler code here
@@ -2309,7 +2355,7 @@ CFPTMDlg::OnConfigurationinformationTests()
 		m_status.AddString(cs1);
 		i++;
 	}
-	m_status.AddString(L"--END LIST---");
+	m_status.AddString(L"--END TEST LIST---");
 }
 
 
@@ -2321,8 +2367,11 @@ CFPTMDlg::OnConfigurationinformationSparseevents()
 {
 	// TODO: Add your command handler code here
 	CMenu* tlm = GetMenu();		// gets the menu bar
+	if (tlm == nullptr) return;
 	CMenu* settings = tlm->GetSubMenu(2);	// config info pulldown
+	if (settings == nullptr) return;
 	CMenu* setpl = settings->GetSubMenu(3);	// sparse events line
+	if (setpl == nullptr) return;
 	int spLevel = 0;
 
 	theApp.myFPTM.sparseEvents = (theApp.myFPTM.sparseEvents ? 0 : 1);  // flip from 0 to 1 or the opposite
@@ -2338,13 +2387,17 @@ CFPTMDlg::OnConfigurationinformationSparseevents()
 }
 
 
+// Enables or disables automatic screen captures
 void 
 CFPTMDlg::OnConfigurationinformationScreencapture()
 {
 	// TODO: Add your command handler code here
 	CMenu* tlm = GetMenu();		// gets the menu bar
+	if (tlm == nullptr) return;
 	CMenu* settings = tlm->GetSubMenu(2);	// config info pulldown
+	if (settings == nullptr) return;
 	CMenu* setpl = settings->GetSubMenu(4);	// set screencapture line
+	if (setpl == nullptr) return;
 
 	theApp.myFPTM.setScreenCapture = (theApp.myFPTM.setScreenCapture ? 0 : 1);  // flip from 0 to 1 or the opposite
 	if (theApp.myFPTM.setScreenCapture == 1) {
@@ -2359,7 +2412,7 @@ CFPTMDlg::OnConfigurationinformationScreencapture()
 }
 
 
-// Based on MS instructions
+// MAG Based on MS instructions
 int  
 CaptureScreenImage(HWND hWnd, CString fname)
 {
@@ -2383,7 +2436,7 @@ CaptureScreenImage(HWND hWnd, CString fname)
 	CTime	tnow = CTime::GetCurrentTime();
 
 	// Retrieve the handle to a display device context for the client area of the window. 
-	hdcScreen = GetDC(NULL);
+	hdcScreen = GetDC(nullptr);
 	hdcWindow = GetDC(hWnd);
 
 	// Create a compatible DC, which is used in a BitBlt from the window DC.
@@ -2465,9 +2518,9 @@ CaptureScreenImage(HWND hWnd, CString fname)
 	hFile = CreateFile(fname, 
 		GENERIC_WRITE,
 		0,
-		NULL,
+		nullptr,
 		CREATE_ALWAYS,
-		FILE_ATTRIBUTE_NORMAL, NULL);
+		FILE_ATTRIBUTE_NORMAL, nullptr);
 
 	// Add the size of the headers to the size of the bitmap to get the total file size.
 	dwSizeofDIB = dwBmpSize + sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);
@@ -2481,9 +2534,9 @@ CaptureScreenImage(HWND hWnd, CString fname)
 	// bfType must always be BM for Bitmaps.
 	bmfHeader.bfType = 0x4D42; // BM.
 
-	WriteFile(hFile, (LPSTR)&bmfHeader, sizeof(BITMAPFILEHEADER), &dwBytesWritten, NULL);
-	WriteFile(hFile, (LPSTR)&bi, sizeof(BITMAPINFOHEADER), &dwBytesWritten, NULL);
-	WriteFile(hFile, (LPSTR)lpbitmap, dwBmpSize, &dwBytesWritten, NULL);
+	WriteFile(hFile, (LPSTR)&bmfHeader, sizeof(BITMAPFILEHEADER), &dwBytesWritten, nullptr);
+	WriteFile(hFile, (LPSTR)&bi, sizeof(BITMAPINFOHEADER), &dwBytesWritten, nullptr);
+	WriteFile(hFile, (LPSTR)lpbitmap, dwBmpSize, &dwBytesWritten, nullptr);
 
 	// Unlock and Free the DIB from the heap.
 	if (hDIB != 0) {
@@ -2498,13 +2551,14 @@ CaptureScreenImage(HWND hWnd, CString fname)
 done:
 	if(hbmScreen != 0) DeleteObject(hbmScreen);
 	if (hdcMemDC != 0) DeleteObject(hdcMemDC);
-	ReleaseDC(NULL, hdcScreen);
+	ReleaseDC(nullptr, hdcScreen);
 	ReleaseDC(hWnd, hdcWindow);
 
 	return 0;
 } // end CaptureScreenImage
 
 
+// Runs tests on demand (vs on timer)
 void 
 CFPTMDlg::OnRuntimeoptionsRuntestsnow()
 {
@@ -2590,11 +2644,13 @@ CFPTMDlg::OnCbnSelchangeStepJumper()
 	UpdateEvents();
 }
 
+
 void CFPTMDlg::OnConfigurationinformationExportexpectedvalues()
 {
 	// TODO: Add your command handler code here
 	theApp.myFPTM.SaveExpectedValues();
 }
+
 
 void CFPTMDlg::OnCbnSelchangeAdapterSelect()
 {
@@ -2604,8 +2660,15 @@ void CFPTMDlg::OnCbnSelchangeAdapterSelect()
 	int i = m_adapter_select.GetCurSel();
 
 	BACdll::SetDefaultAdapter(i);
+	BACdll::sendWhoIsUDP();
 
 	m_adapter_select.GetLBText(i, cs2);
-	cs1.Format(L"Change default adapter to #%d:%s", i, cs2);
+	cs1.Format(L"Change default adapter to #%d:%s", i, cs2.GetBuffer());
 	m_status.AddString(cs1);
+}
+
+void CFPTMDlg::OnConfigurationinformationExportmappingfile()
+{
+	// TODO: Add your command handler code here
+	theApp.myFPTM.ExportMappingFile();
 }

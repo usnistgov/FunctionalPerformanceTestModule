@@ -4,9 +4,13 @@
 
 #pragma once
 #include "BTMline.h"
+#include "CLogListBox.h"
 #include <vector>
 
 #define DISPLAY_LINES 10 // Number of device display lines in the GUI
+
+#define RAMPTIMER	31	// Timer ID
+#define NEXTLIST	32	// Timer ID
 
 // CFPTMDlg dialog
 class CFPTMDlg : public CDialog
@@ -42,10 +46,14 @@ protected:
 public:
 	std::vector<BTMline>	mybtm; // struct for display lines
 	CListCtrl				m_datalist;
-	CListBox				m_status;
+	CLogListBox				m_status;
 	CButton					m_start;
 	CEdit					m_datetime_display;
-	
+	int						timer2off = 0;
+	int						timer2events = 0;
+	int						timer2max = 0;
+	std::vector<std::string> timer2steps; // list of block/step when timer offset events occur
+
 	//afx_msg void			OnBnClickedLaunch();
 	afx_msg void			OnBnClickedStart();
 	afx_msg void			OnTimer(UINT_PTR nIDEvent);
@@ -139,4 +147,5 @@ public:
 	CComboBox m_step_jumper;
 	afx_msg void OnConfigurationinformationExportexpectedvalues();
 	afx_msg void OnCbnSelchangeAdapterSelect();
+	afx_msg void OnConfigurationinformationExportmappingfile();
 };

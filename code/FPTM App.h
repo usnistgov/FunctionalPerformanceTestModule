@@ -2,8 +2,7 @@
 // FPTM App.h : main header file for the FPTM application
 //
 // MAG July 2016 NOTE- Officially change name of project to Functional Performance Test Module (FPTM)
-// MAG 190808 Add capability to use variable for second value when modifying a write value. Add TimedReqest::fpmodvar and associated
-//     set/get functions. Modified script read/write subroutines. Modified TimedRequest::ProcessVar().
+
 #pragma once
 
 #ifndef __AFXWIN_H__
@@ -11,11 +10,6 @@
 #endif
 
 #include "resource.h"		// main symbols
-#ifdef USEAFDD
-#include <future>
-#include "dllExports.h"
-typedef std::vector< std::string > Alerts_t;
-#endif
 #include <string.h>
 #include <regex>
 #include <locale>	// std::locale?
@@ -43,19 +37,10 @@ typedef std::vector< std::string > Alerts_t;
 #include "TestStep.h"
 #include "PeriodicInput.h"
 
-#ifdef USEAFDD
-typedef int(*f_IntTimeDouble)(time_t dataTime, double *input);
-typedef int( *f_IntVoid)();
-typedef int( *f_IntInt)(int input);
-#endif
-
 #ifndef BACOFFLINE
+// MAG define namespace to hold all BACnet DLL functions
 namespace BACdll {
 	// MAG 260227 add Device functions
-	//extern "C" __declspec(dllimport) int ReadPVPropertyByDeviceSLI(char* devid, char* obj, char* inst, char* bv, char* fault);
-	//extern "C" __declspec(dllimport) int ReadObjPropertyByDeviceSLI(char* devid, char* cobj, char* cinst, char* cprop, char* cbv, char* cfault);
-	//extern "C" __declspec(dllimport) int WritePVPropertyByDeviceSLI(char* devid, char* cobj, char* cinst, char* cbv, char* cfault);
-	//extern "C" __declspec(dllimport) int WriteObjPropertyByDeviceSLI(char* devid, char* cobj, char* cinst, char* cprop, char* cbv, char* cfault);
 	extern "C" __declspec(dllimport) int ReadObjPropertyByDevice(int count, int* devid, int* obj, int* inst, int* prop, int* index, char** bv, int* fault);
 	extern "C" __declspec(dllimport) int ReadPVPropertyByDevice(int count, int* devid, int* obj, int* inst, char** bv, int* fault);
 	extern "C" __declspec(dllimport) int WritePVPropertyByDevice(int count, int* devid, int* obj, int* inst, char** bv, int* fault);
@@ -63,9 +48,12 @@ namespace BACdll {
 
 	extern "C" __declspec(dllimport) int GetDeviceInfoSLI(int id, char* mac, char* ip, char* ipport, char* net, char* router, char* routerip, char* routerport);
 	extern "C" __declspec(dllexport) int AddDevListInfo(int devobjid, char* mac, unsigned char* ip, int ipport, unsigned int net, char* router, unsigned char* routerip, int routerport);
+	extern "C" __declspec(dllexport) int GetDeviceAdapter(int devid);
+	extern "C" __declspec(dllexport) void GetBACVersionString(char* csv);
 
 	extern "C" __declspec(dllimport) int GetDeviceListID(int devid);
-	//extern "C" __declspec(dllimport) int GetDeviceIndexFromIdentifier(int objectID);
+	//extern __declspec(dllimport) std::vector<std::string>	GetErrorDetails();
+	extern "C" __declspec(dllexport) int GetErrorDetail(char* reterr);
 
 	extern "C" __declspec(dllimport) int __stdcall WPCInit(void);
 	extern "C" __declspec(dllimport) void WPCClose(void);
@@ -77,15 +65,6 @@ namespace BACdll {
 	extern "C" __declspec(dllimport) int GetDeviceListCount();
 	extern "C" __declspec(dllimport) int PrintDeviceListInfo(int id, char* mac, char* ip, char* ipport, char* net, char* router, char* routerip, char* routerport);
 	extern "C" __declspec(dllimport) int PrintDeviceListInfo2(int id, char* devid, char* mac, char* ip, char* ipport, char* net, char* router, char* routerip, char* routerport);
-	//extern "C" __declspec(dllimport) int readPVProperty(int count, char** mac, int* net, char** router, int* obj, int* inst, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int readPVPropertyIP(int count, char** mac, unsigned char** ip, int* ipport, int* net, char** router, unsigned char** routerip, int* routerport, int* obj, int* inst, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int readObjProperty(int count, char** mac, int* net, char** router, int* obj, int* inst, int* prop, int* index, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int readObjPropertyUDPIP(int count, char** mac, unsigned char** ip, int* ipport, int* net, char** router, unsigned char** routerip, int* routerport, int* obj, int* inst, int* prop, int* index, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int writePVProperty(int count, char** mac, int* net, char** router, int* obj, int* inst, int* prty, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int WriteObjProperty(int count, char** mac, int* net, char** router, int* obj, int* inst, int* prop, int* index, int* prty, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int readObjPropertyIPch(char* mac, char* ip, char* ipport, char* net, char* router, char* routerip, char* routerport, char* obj, char* inst, char* prop, char* bv, char* fault);
-	//extern "C" __declspec(dllimport) int writePVPropertyIP(int count, char** mac, unsigned char** ip, int* ipport, int* net, char** router, unsigned char** routerip, int* routerport, int* obj, int* inst, int* prty, char** bv, int* fault);
-	//extern "C" __declspec(dllimport) int writeObjPropertyIPch(int count, char** mac, unsigned char** ip, int* port, int* net, char** router, unsigned char** routerip, int* routerport, int* obj, int* inst, int* prop, int* index, int* prty, char** bv, int* fault);
 	extern "C" __declspec(dllimport) int GetAdapterIPSLI(int i, char* label);
 	extern "C" __declspec(dllimport) int GetDefaultAdapter(void);
 	extern "C" __declspec(dllexport) int SetDefaultAdapter(int i);
@@ -130,8 +109,6 @@ typedef struct tagdevAddr { // Holds all network address info for a source, dest
 //} IPhelper;
 //
 
-// CBACnetTestModuleApp:
-// See BACnet Test Module.cpp for the implementation of this class
 // for reference:
 //#define AI 0
 //#define AO 1
@@ -151,7 +128,6 @@ public:
 
 	FPTMbase myFPTM;
 
-
 // Overrides
 public:
 	virtual BOOL InitInstance();
@@ -159,9 +135,8 @@ public:
 	CString GetDTS(CTime ct = NULL);
 	int GetDTSC(char *dtss, CTime ct = NULL, int useComma = 0);
 
-// Implementation
-
-//DECLARE_MESSAGE_MAP()
+	// Implementation
+	//DECLARE_MESSAGE_MAP()
 	
 public:
 	// 250410 MAG NOTE Leave these functions here!

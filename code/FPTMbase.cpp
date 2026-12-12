@@ -57,7 +57,6 @@ FPTMbase::FPTMbase()
 	bacnetObjectTypes.push_back("BI");	// 3
 	bacnetObjectTypes.push_back("BO");	// 4
 	bacnetObjectTypes.push_back("BV");	// 5
-	bacnetObjectTypes.push_back("BV");	// 5
 	bacnetObjectTypes.push_back("CA");	// 6
 	bacnetObjectTypes.push_back("CO");	// 7
 	bacnetObjectTypes.push_back("DV");	// 8
@@ -73,76 +72,6 @@ FPTMbase::FPTMbase()
 	bacnetObjectTypes.push_back("AG");	// 18
 	bacnetObjectTypes.push_back("MV");	// 19
 	bacnetObjectTypes.push_back("TL");	// 20
-
-// MAG NOTE 260312 can probably remove all EAFDD related code
-#ifdef USEAFDD
-
-	hLinkDLL = LoadLibrary(L"EAFDD-VAV.dll");	// adds ".dll" bydefault
-	if (hLinkDLL == NULL) {
-		char mypath[MAX_PATH];
-		dlg.m_status.AddString(L"ERROR- Could not load EAFDD-VAV.DLL, please put this file in the application directory and restart.");
-		_getcwd(mypath, MAX_PATH);
-
-		LPVOID lpMsgBuf;
-		LPVOID lpDisplayBuf;
-		DWORD dw = GetLastError();
-
-		FormatMessage(
-			FORMAT_MESSAGE_ALLOCATE_BUFFER |
-			FORMAT_MESSAGE_FROM_SYSTEM |
-			FORMAT_MESSAGE_IGNORE_INSERTS,
-			NULL,
-			dw,
-			MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-			(LPTSTR)&lpMsgBuf,
-			0, NULL);
-
-		// Display the error message and exit the process
-		LPTSTR lpszFunction = L"TEST";
-		lpDisplayBuf = (LPVOID)LocalAlloc(LMEM_ZEROINIT,
-			(lstrlen((LPCTSTR)lpMsgBuf) + lstrlen((LPCTSTR)lpszFunction) + 40) * sizeof(TCHAR));
-		StringCchPrintf((LPTSTR)lpDisplayBuf,
-			LocalSize(lpDisplayBuf) / sizeof(TCHAR),
-			TEXT("%s failed with error %d: %s"),
-			lpszFunction, dw, lpMsgBuf);
-		MessageBox(NULL, (LPCTSTR)lpDisplayBuf, TEXT("Error"), MB_OK);
-
-		LocalFree(lpMsgBuf);
-		LocalFree(lpDisplayBuf);
-
-	} else {
-		try {
-			//extern "C" __declspec(dllexport) int AFDD(time_t dataTime, float *input);
-			//extern "C" __declspec(dllexport) int InitAFDD(void);
-			//extern "C" __declspec(dllexport) int AFDDGetStates(int *vals);
-			//extern "C" __declspec(dllexport) int StartTimer(void);
-			//extern "C" __declspec(dllimport) int OpenAFDDWindow(void);
-
-			AFDD = (f_IntTimeDouble)GetProcAddress(hLinkDLL, "AFDD");
-			InitAFDD = (f_IntVoid)GetProcAddress(hLinkDLL, "InitAFDD");
-			AFDDGetStates = (f_IntInt)GetProcAddress(hLinkDLL, "AFDDGetStates");
-			StartTimer = (f_IntVoid)GetProcAddress(hLinkDLL, "StartTimer");
-			OpenAFDDWindow = (f_IntVoid)GetProcAddress(hLinkDLL, "OpenAFDDWindow");
-
-			if ((AFDD == NULL) || (InitAFDD == NULL) || (AFDDGetStates == NULL) || (StartTimer == NULL) || (OpenAFDDWindow == NULL)) {
-				dlg.m_status.AddString(L"Error linking to subroutine in DLL.  Please check that correct version is available.");
-				return FALSE;
-			}
-
-			InitAFDD();
-			StartTimer();
-			//std::async(InitAFDD);
-
-			// MAG 171205 change to load dynamically (above)
-			//AFDDdll::InitAFDD();
-			//AFDDdll::StartTimer();
-
-			//AFDDdll::OpenAFDDWindow();
-		}
-		catch (...) {
-		}
-	}
-#endif
 
 	return;
 }  // end class init
@@ -160,7 +89,10 @@ FPTMbase::~FPTMbase()
 int
 FPTMbase::InitBACnetAdapters()
 {
-	unsigned char locip[4] = {};
+	unsigned char	locip[4] = {};
+	int				devID = 0;
+	size_t			devCount = 0;
+	BACdev			bd = {};
 	
 	adapterCount = BACdll::WPCInit();
 	BACdll::GetAdapterIP(-1, locip);  // get default IP
@@ -168,6 +100,22 @@ FPTMbase::InitBACnetAdapters()
 	// get info for device id, send i-am
 	localDeviceID = locip[2] * 1000 + locip[3] + 100;
 	BACdll::SendIAM(localDeviceID, 10, 0, 0);
+	
+	BACdll::sendWhoIsUDP();
+
+	//TODO: see if this code or similar is needed after other sendwhoisudp calls, maybe put into sub for consistency
+
+	devCount = BACdll::GetDeviceListID(-1);  // get count of known controllers
+	CString cs1;
+	cs1.Format(L"Find %d network devices after who-is:", devCount);
+	theApp.m_BACdlg->m_status.AddString(cs1);
+	for (size_t i = 0; i < devCount; i++){
+		devID = BACdll::GetDeviceListID(i);
+		bd.SetDevObjInst(devID);
+		BACnetList.push_back(bd);
+		cs1.Format(L" Device %d id %d", i, devID);
+		theApp.m_BACdlg->m_status.AddString(cs1);
+	}
 
 	return adapterCount;
 }
@@ -188,6 +136,12 @@ FPTMbase::SetStartState()
 		if (TRlist[TRactive][i].CheckValid() == 0) {
 			cs1.Format(L"ERROR: The event list element %d is not configured. The test has not started.", i);
 			theApp.m_BACdlg->m_status.AddString(cs1);
+			MessageBox(
+				NULL,
+				cs1,//L"ERROR: An event list element is not configured. The test has not started.",
+				L"ERROR: Event list element not configured",
+				MB_OK | MB_ICONINFORMATION       // Configuration flags (Buttons + Icon)
+			);
 			return 0;
 		}
 	}
@@ -272,6 +226,10 @@ FPTMbase::InitLogFiles()			// MAG 250130 add to support Taylor/CalNEXT data/log 
 
 	theApp.m_BACdlg->m_status.AddString(L"Open log files:");
 
+	cs1.Format(L"FPTM-STATUS-log-%S.txt", dts);
+	theApp.m_BACdlg->m_status.SetLogName(cs1);
+	theApp.m_BACdlg->m_status.AddString(cs1);
+
 	cs1.Format(L"FPTM-T1-log-%S.txt", dts);
 	reportT1.open(cs1);
 	theApp.m_BACdlg->m_status.AddString(cs1);
@@ -287,6 +245,15 @@ FPTMbase::InitLogFiles()			// MAG 250130 add to support Taylor/CalNEXT data/log 
 	if (reportT1.good() != 1){ theApp.m_BACdlg->m_status.AddString(L"ERROR: T1 Log file did not open."); rv = 0;}
 	if (reportT2.good() != 1){ theApp.m_BACdlg->m_status.AddString(L"ERROR: T2 Log file did not open."); rv = 0;}
 	if (reportT3.good() != 1){ theApp.m_BACdlg->m_status.AddString(L"ERROR: T3 Log file did not open."); rv = 0;}
+
+	if (!reportT1.good() || !reportT2.good() || !reportT3.good()) {
+		MessageBox(
+			NULL,
+			L"ERROR: A log file could not be opened. Please review the configuration and restart.",
+			L"ERROR: Log File Not Opened",
+			MB_OK | MB_ICONINFORMATION       // Configuration flags (Buttons + Icon)
+		);
+	}
 	
 	// MAG format this for display
 	sprintf_s(dts, "%02d/%02d/%02d %02d:%02d:%02d\t", tnow.GetMonth(), tnow.GetDay(), tnow.GetYear() - 2000, tnow.GetHour(), tnow.GetMinute(), tnow.GetSecond());
@@ -298,6 +265,16 @@ FPTMbase::InitLogFiles()			// MAG 250130 add to support Taylor/CalNEXT data/log 
 			reportT1 << dts << "Files entered:" << std::endl;
 			for (size_t i = 0; i < FilesRead.size(); i++) {
 				reportT1 << dts << FilesRead[i] << std::endl;
+			}
+
+			reportT1 << dts << "Scope and Version:" << std::endl;
+			if (versionBlockA.size() > 0) {
+				// MAG 261026 save version block data
+				for (size_t iCol = 0; iCol < versionBlockA.size(); iCol++) {
+					reportT1 << dts << versionBlockA[iCol] << ": " << versionBlockB[iCol] << std::endl;
+				}
+			}else {
+				reportT1 << dts << "Scope and Version not entered." << std::endl;
 			}
 		} else {
 			reportT1 << dts << "Note: no config files were entered." << std::endl;
@@ -339,6 +316,7 @@ FPTMbase::CloseLogFiles()
 	reportT1.close();
 	reportT2.close();
 	reportT3.close();
+	theApp.m_BACdlg->m_status.CloseStream();
 }
 
 
@@ -618,16 +596,13 @@ FPTMbase::UpdateBACnetDevices()
 	char routerch[20] = {};
 	char routeripch[20] = {};
 	char routerportch[20] = {};
-
 	int i = 0;
 	int nc = 0;		// new count
 	int oc = 0;		// old count 
+	int devid;
 	CString cs1;
 	int status = 0;
 	BACdev lbd;
-
-	if (theApp.m_BACdlg != NULL) theApp.m_BACdlg->m_status.AddString(L"Sending who-is UDP");
-	BACdll::sendWhoIsUDP();
 
 	if (theApp.m_BACdlg != NULL) theApp.m_BACdlg->m_status.AddString(L"Sending who-is ETH");
 	i = BACdll::sendWhoIsB();
@@ -635,21 +610,38 @@ FPTMbase::UpdateBACnetDevices()
 		theApp.m_BACdlg->m_status.AddString(L"There was an error sending the who-is over Ethernet.");
 	}
 
+	if (theApp.m_BACdlg != NULL) theApp.m_BACdlg->m_status.AddString(L"Sending who-is UDP");
+	BACdll::sendWhoIsUDP();
+
+	// settimer(new timer mentioned below to call rest of func)!
+
+	//!! MAG 260921 Move rest of this into new func called by timer set  above
 	nc = BACdll::GetDeviceListCount();
-	if (BACnetReadCount == nc) return ;
+	//if (BACnetReadCount == nc) return ;
 
 	BACnetReadCount = nc;  // need to update so we don't loop through this every time
-
+	
 	cs1.Format(L"Find %d devices", BACnetReadCount);
 	if (theApp.m_BACdlg != NULL) theApp.m_BACdlg->m_status.AddString(cs1);
 
 	// initialize BACnetList and TRlist
 	for (i = 0; i < nc; i++) {  // was from oc to nc, but need to check for repeats between scanned lists and read lists
-		//if (theApp.op != NULL){ fprintf(theApp.op, "   Loop iter %d/%d step 1\n",i,BACnetListCount); fflush(theApp.op);}
 		status = BACdll::PrintDeviceListInfo2(i, devidch, macch, ipch, ipportch, netch, routerch, routeripch, routerportch);
-		if (status != 1) break;
+		if (status != 1) {
+			break; // didn't find it! This shouldn't happen.
+		}
 		//cs1.Format(L"%dc: %x:%x:%x:%x:%x:%x", i, umac[0][0], umac[0][1], umac[0][2], umac[0][3], umac[0][4], umac[0][5] );
+		devid = atoi(devidch);
+		status = 0;  // assume not repeated
+		for (oc = 0; (oc < (int)BACnetList.size()) && (status == 0); oc++) {
+			if (BACnetList[oc].GetDevObjInst() == devid) {  // they're the same! It's already in the list.
+				status = 1;
+				continue;;	// this could happen often.
+			}
+		}
+		if (status == 1) continue;
 
+		// fill the lbd
 		lbd.SetMAC(macch);
 		lbd.SetIP(ipch);
 		lbd.SetIPPort(ipportch);
@@ -669,14 +661,6 @@ FPTMbase::UpdateBACnetDevices()
 		} else {  // configID is 3 or 4
 			if (strcmp(ipch, "0.0.0.0") != 0) lbd.SetConfigID(3);
 			else lbd.SetConfigID(4);
-		}
-
-		status = 0;  // assume not repeated
-		for (oc = 0; oc < (int)BACnetList.size(); oc++) {
-			if (BACnetList[oc].Compare(&lbd) == 1) {  // they're the same!
-				status = 1;
-				break;
-			}
 		}
 
 		if (status == 0) {
@@ -743,8 +727,24 @@ FPTMbase::InitIPH(void)
 }
 
 
+// MAG 261117 Function input is device object id
+// Returns index of device with device object id entered, or -1 on error
+int	
+FPTMbase::GetDeviceIndex(int objid) {
+	if (objid < 0) return -1;
+	if (objid >= 4194302) return -1;
+
+	for (size_t i = 0; i < BACnetList.size(); i++){
+		if (BACnetList[i].GetDevObjInst() == objid) return i;
+	}
+
+	return -1;
+}
+
+
+
 // Process requested event (# rid)
-// Returns: 1 on success, 0 on error
+// Returns: 1 on success, 0 on error, 2 on success and need to update display
 int
 FPTMbase::RunRequest(int rid)
 {
@@ -765,6 +765,17 @@ FPTMbase::RunRequest(int rid)
 	CStringA csa;
 	CTime 	tnow = CTime::GetCurrentTime();  // this is used for multiple events
 	char	dts[40] = {};
+	char	errString[100] = {};
+	std::vector<std::string> ss1;
+	bool updateDisplay = 0; // MAG 261105 add this, may need to update on successful read
+	// MAG use these for debugging
+	//SYSTEMTIME tm1;
+	//SYSTEMTIME tm2;
+	//FILETIME fm1;
+	//FILETIME fm2;
+	//ULARGE_INTEGER ulstart;
+	//ULARGE_INTEGER ulend;
+	//LONGLONG diffTicks;
 
 #ifdef BACOFFLINE
 	return 1;
@@ -776,18 +787,35 @@ FPTMbase::RunRequest(int rid)
 	theApp.GetDTSC(dts, tnow);
 	strcat_s(dts,40, "\t");
 
+#ifdef TEST_COMMENT  // this is commented out to test performance
+	ss1 = BACdll::GetErrorDetails();
+	if (ss1.size() > 0) {  // Notify of any errors
+		errRep.Format(L"%S Check for DLL errors before send: Read %d lines from DLL ERROR text:", dts, ss1.size());
+		theApp.m_BACdlg->m_status.AddString(errRep);
+		for (size_t ssi = 0; ssi < ss1.size(); ssi++) {
+			cs1 = "BACdll: ";
+			cs1 += CString(ss1[ssi].c_str());
+			theApp.m_BACdlg->m_status.AddString(cs1);
+		}
+		cs1.Format(L"%S: END error check before send.", dts);
+		theApp.m_BACdlg->m_status.AddString(cs1);
+		ss1.clear();
+	} 
+	//else {
+	//	cs1.Format(L"%S: NOTE no DLL errors before send.", dts);
+	//	theApp.m_BACdlg->m_status.AddString(cs1);
+	//}
+#endif 
 	if (reportT2.good()) reportT2 << dts << "Run Event " << rid << std::endl;
 
 	// Check range on rid
 	if (rid >= (int)TRlist[TRactive].size()) return 0;
 	if (rid < 0) return 0;
-	idev = TRlist[TRactive][rid].GetDevice();
+	devObjInst = TRlist[TRactive][rid].GetDeviceID();
+	idev = GetDeviceIndex(devObjInst);
 	if (idev < 0) return 0;	// device not set
 	if (idev >= (int)BACnetList.size()) return 0;
 	
-	cs1.Format(L"Run request %d, idev %d", rid, idev);
-	theApp.m_BACdlg->m_status.AddString(cs1);
-
 	// MAG 260227 using object instance to run requests now
 	if (iph.devObjInst == NULL) return 0;
 	iph.devObjInst[0] = BACnetList[idev].GetDevObjInst();
@@ -800,11 +828,11 @@ FPTMbase::RunRequest(int rid)
 
 	if (sleepTimer < 5) sleepTimer = 5;  //error check to keep in range
 	if (sleepTimer > 50) sleepTimer = 50;  //error check to keep in range
-
+	
 	// Check if it's read or write
 	switch (TRlist[TRactive][rid].GetRW()) {
 		case 0:   // READING VALUE
-			status.Format(L"%S Reading value %02d:%02d from device ObjID %d", dts,iph.obj[0], iph.inst[0], iph.devObjInst[0]);
+			status.Format(L"%S Req %d: Reading value %02d:%02d from device ObjID %d", dts, rid,iph.obj[0], iph.inst[0], iph.devObjInst[0]);
 			if (reportT2.good()) {
 				reportT2 << CT2A(status) << std::endl;
 			}
@@ -818,50 +846,38 @@ FPTMbase::RunRequest(int rid)
 			if ((rwReturn == 0) || (strncmp(iph.bv[0], "ERR:", 4) == 0)) {// looking for "ERR: Timeout on request" or similar
 				errRep.Format(L"%S FAIL Read value %S:%02d from device ObjID %d",dts, bacnetObjectTypes[iph.obj[0]].c_str(), iph.inst[0], iph.devObjInst[0]);
 				theApp.m_BACdlg->m_status.AddString(errRep);
-				failedReads++;
 
-				Sleep(sleepTimer);	// take a short break and send it again.
-
-#ifndef BACOFFLINE
-				rwReturn = BACdll::ReadPVPropertyByDevice(1,iph.devObjInst, iph.obj, iph.inst, iph.bv, fault);
-#else
-				rwReturn = 1; // when in debug mode
-#endif
-				if (rwReturn == 0) {// still screwed up =[
-					TRlist[TRactive][rid].IncStale();
-					errRep.Format(L"%S FAIL2 Reading value %02d:%02d from device ObjID %d", dts, iph.obj[0], iph.inst[0], iph.devObjInst[0]);
+				i = 0;  // set to catch first time in loop
+				while (BACdll::GetErrorDetail(errString) == 1) {
+					if (i == 0) {  // check for first time through
+						errRep.Format(L"%S Read lines from DLL ERROR text:", dts);
+						theApp.m_BACdlg->m_status.AddString(errRep);
+						i = 1;
+					}
+					errRep.Format(L"%S BACdll: %S",dts, errString);
 					theApp.m_BACdlg->m_status.AddString(errRep);
-					status.Format(L"%S EVENT %d: Timeout on request (s=%d).", dts, rid, TRlist[TRactive][rid].GetStale());
-					theApp.m_BACdlg->m_status.AddString(status);
-					if (sleepTimer < 50) sleepTimer++;
+				}  
+				//failedReads++;
 
-					return 0;
-				}
+				return 0; // MAG 260928 add return here as return on fail below is commented out.
 			}  // end ERR on read loop
-	//#ifndef _DEBUG
+
 			nval = atof(iph.bv[0]);		// NOTE NOT in debug mode
 			TRlist[TRactive][rid].SetValue(nval);
 			cs1.Format(L" Value: %5.2f", nval);
 			status += cs1;
-	//#else 
-	//		nval = TRlist[TRactive][rid].GetValue();	// when in debug mode
-	//		// MAG NOTE TRlist value does not need to be written back
-	//#endif
+			updateDisplay = 1;
 
 			i = TRlist[TRactive][rid].GetFPV();
 			if ((i >= 0) && ((int)VARlist.size() > i)) VARlist[i].SetValue(nval);
-
-			theApp.m_BACdlg->UpdateEvents();
 
 			theApp.m_BACdlg->m_status.AddString(status);
 			if((failedReads == 0)&&(sleepTimer > 5)) sleepTimer--;
 
 			break;
 		case 1: // WRITING VALUE 
-			// MAG 170327 add out of service check, called immediately before writes
-			// NOTE- may have to have this run sooner if timing is an issue, could have request run 5s earlier
 			// check out of service
-			status.Format(L"%S Writing value %f (%02d:%02d) from device ObjID %d", dts,TRlist[TRactive][rid].GetValue(), iph.obj[0], iph.inst[0], iph.devObjInst[0]);
+			status.Format(L"%S Req %d: Writing value %f (%02d:%02d) from device ObjID %d", dts, rid, TRlist[TRactive][rid].GetValue(), iph.obj[0], iph.inst[0], iph.devObjInst[0]);
 			theApp.m_BACdlg->m_status.AddString(status);
 			if (reportT2.good()) {
 				reportT2 << CT2A(status) << std::endl;
@@ -869,9 +885,7 @@ FPTMbase::RunRequest(int rid)
 			if (TRlist[TRactive][rid].GetInitOOS() == -1) {
 				iph.prop[0] = 81;  // out of service  
 				iph.index[0] = -1;	// no index
-
 				iph.prty[0] = writePriorityLevel;	// NOTE- priority in RunReset must match this value
-
 				nval = TRlist[TRactive][rid].GetValue();
 				iph.bv[0][0] = '1';
 				iph.bv[0][1] = 0;
@@ -910,14 +924,6 @@ FPTMbase::RunRequest(int rid)
 
 			nval = atof(iph.bv[0]);
 			TRlist[TRactive][rid].SetSentValue(nval);
-
-			// MAG TODO fix this and uncomment!
-			//if (rwReturn != 1) {
-			//	status.Format(L"%S EVENT %d: Write Value ERROR: %d.", dts, rid, fault[0]);
-			//} else {
-			//	status.Format(L"%S EVENT %d: Write Value: ", dts, rid);
-			//	status += iph.bv[0];
-			//}
 			theApp.m_BACdlg->m_status.AddString(status);
 
 			break;
@@ -960,17 +966,9 @@ FPTMbase::RunRequest(int rid)
 		fflush(evOut);
 	}
 
-#ifdef USEAFDD
-	if (rid == TRlist[TRactive].size() - 1) {
-		SendDataAFDD();	// MAG send data before resetting time
-		if (TRlistRepeat > 0)
-			ResetDelay(TRlistRepeat);
-	}
-#endif
-
 	theApp.m_BACdlg->m_status.SetCurSel(theApp.m_BACdlg->m_status.GetCount() - 1);
 
-	return 1;
+	return 1 + (int)updateDisplay;
 }  // end RunRequest
 
 
@@ -992,6 +990,7 @@ FPTMbase::PrintVariables()
 } // end PrintVariables
 
 
+// MAG Wrapper to call RunTests
 void
 FPTMbase::RunTestsOnDemand()
 {
@@ -1065,8 +1064,7 @@ FPTMbase::RunTests()
 				RunRequest(i);
 			}
 			return;
-		}
-		else {
+		} else {
 			cs1.Format(L"There are %d tests entered.", TESTlist[TRactive].size());
 			theApp.m_BACdlg->m_status.AddString(cs1);
 			//cs1.Format(L"%S: There are %d tests entered.", dts, TESTlist[TRactive].size());
@@ -1087,7 +1085,6 @@ FPTMbase::RunTests()
 			if (ttest > 0) {
 				csa.Format("%02d/%02d/%02d\t%02d:%02d:%02d\t%03d", ttest.GetMonth(), ttest.GetDay(), ttest.GetYear() - 2000, ttest.GetHour(), ttest.GetMinute(), ttest.GetSecond(), (int)startSpan.GetTotalSeconds());
 				strcpy_s(dtsTest, 80, (LPCSTR)csa);
-				//sprintf_s(dtsTest, "%02d/%02d/%02d\t%02d:%02d:%02d\t%03d", ttest.GetMonth(), ttest.GetDay(), ttest.GetYear() - 2000, ttest.GetHour(), ttest.GetMinute(), ttest.GetSecond(),(int)startSpan.GetTotalSeconds());
 			}
 
 			if (prevTriggerEvent != TESTlist[TRactive][ii].GetTriggerEvent()) { // moving to next test step
@@ -1101,7 +1098,6 @@ FPTMbase::RunTests()
 			theApp.m_BACdlg->m_status.AddString(cs1);
 
 			eventReport.push_back(std::string(CT2A(cs1)));
-			//eventReport.push_back("* * * * * * *");
 
 			testid++;
 		}
@@ -1127,7 +1123,7 @@ FPTMbase::RunTests()
 	theApp.m_BACdlg->m_status.AddString(cs1);
 	eventReport.push_back(std::string(CT2A(cs1)));
 
-	cs1.Format(L"Test block %c PASS %d FAIL: %d.", testBlockChar, passCount, failCount);
+	cs1.Format(L"Test block %c PASS %d (%5.2f %%) FAIL: %d.", testBlockChar, passCount, TESTlist[TRactive].size(), 100.0 * passCount / TESTlist[TRactive].size(), failCount);
 	theApp.m_BACdlg->m_status.AddString(cs1);
 	reportT1log.push_back(std::string(CT2A(cs1)));
 
@@ -1173,6 +1169,7 @@ FPTMbase::RunTest(int tid)
 {
 	CString		cs1;
 	CString		cs2;
+	CStringA	csa;
 	CString		lvLabel;
 	CString		rvLabel;
 	std::stringstream stst;
@@ -1194,9 +1191,10 @@ FPTMbase::RunTest(int tid)
 	double		tol = 0.5; // tolerance value
 	std::vector<std::string>  testType = { "LT","LTE", "EQ", "GTE", "GT","NE", "MA", "ANY", "UNKOWN"};
 
-	sprintf_s(dts, "%02d/%02d/%02d-%02d:%02d:%02d\t", tnow.GetMonth(), tnow.GetDay(), tnow.GetYear() - 2000, tnow.GetHour(), tnow.GetMinute(), tnow.GetSecond());
+	csa.Format("%02d/%02d/%02d-%02d:%02d:%02d\t", tnow.GetMonth(), tnow.GetDay(), tnow.GetYear() - 2000, tnow.GetHour(), tnow.GetMinute(), tnow.GetSecond());
+	strncpy(dts, csa, 38);
 
-	// No such test
+	// No such test- tid out of range
 	if ((tid < 0) || (tid >= (int)TESTlist[TRactive].size())) {
 		cs1.Format(L"ERROR: Request to evaluate test (%d): out of range (0-%d)", tid, TESTlist[TRactive].size());
 		theApp.m_BACdlg->m_status.AddString(cs1);
@@ -1258,6 +1256,7 @@ FPTMbase::RunTest(int tid)
 		return;
 	}
 
+	// only tests not run remain
 	dbgval = TESTlist[TRactive][tid].GetRelate();
 	TESTlist[TRactive][tid].testNotes.push_back(std::string(CT2A(cs1)));
 	reportT2 << CT2A(cs1) << std::endl;
@@ -1269,7 +1268,6 @@ FPTMbase::RunTest(int tid)
 	tol = VARlist[i].GetErrBound();
 	lvLabel = VARlist[i].GetLabel().c_str();
 
-	// MAG 250430 TODO add code to check for and run interpolate values for RVAL
 	// Set rval.
 	if (TESTlist[TRactive][tid].GetUsePrevV1()) { // test for use LAST
 		rval = VARlist[i].GetPrevValue();
@@ -1306,7 +1304,6 @@ FPTMbase::RunTest(int tid)
 
 	switch (TESTlist[TRactive][tid].GetRelate()) {
 		case -2: // LT
-			//if (VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() < TESTlist[TRactive][tid].GetValue()) 
 			if ((lval - tol) < rval) {
 				ltr = 1;
 				//cs1.Format(L"LT Test %d passed.", tid);
@@ -1317,7 +1314,6 @@ FPTMbase::RunTest(int tid)
 			//cs1 += cs2;
 			break;
 		case -1: // LTE
-			//if (VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() <= TESTlist[TRactive][tid].GetValue()) {
 			if ((lval - tol) <= rval) {
 				ltr = 1;
 				//cs1.Format(L"LTE Test %d passed.", tid);
@@ -1327,8 +1323,7 @@ FPTMbase::RunTest(int tid)
 			}
 			//cs1 += cs2;
 			break;
-		case 0: // EQ
-			//if (abs(VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() - TESTlist[TRactive][tid].GetValue()) < 0.01) {
+		case 0: // EQ (check difference is less than tolerance)
 			if (abs(lval - rval) <= tol) {
 				ltr = 1;
 				//cs1.Format(L"EQ Test %d passed.", tid);
@@ -1339,7 +1334,6 @@ FPTMbase::RunTest(int tid)
 			//cs1 += cs2;
 			break;
 		case 1: // GTE
-			//if (VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() >= TESTlist[TRactive][tid].GetValue()) {
 			if ((lval + tol) >= rval) {
 				ltr = 1;
 				//cs1.Format(L"GTE Test %d passed.", tid);
@@ -1350,7 +1344,6 @@ FPTMbase::RunTest(int tid)
 			//cs1 += cs2;
 			break;
 		case 2: // GT
-			//if (VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() > TESTlist[TRactive][tid].GetValue()) {
 			if ((lval + tol) > rval) {
 				ltr = 1;
 				//cs1.Format(L"GT Test %d passed.", tid);
@@ -1361,7 +1354,6 @@ FPTMbase::RunTest(int tid)
 			//cs1 += cs2;
 			break;
 		case 3: // NE
-			//if (VARlist[TESTlist[TRactive][tid].GetVarIndex()].GetValue() - TESTlist[TRactive][tid].GetValue() > 0.01) {
 			if (abs(lval - rval) > tol) {
 				ltr = 1;
 				//cs1.Format(L"NE Test %d passed.", tid);
@@ -1407,7 +1399,7 @@ FPTMbase::RunTest(int tid)
 	ss1 = CT2A(cs1);
 	stst << ss1;// << std::endl;
 	reportT1log.push_back(stst.str());
-	theApp.m_BACdlg->m_status.AddString(cs1);
+	theApp.m_BACdlg->m_status.AddStringTS(cs1);
 
 	reportT2 << stst.str() << std::endl;
 	TESTlist[TRactive][tid].testNotes.push_back(stst.str());//std::string(CT2A(cs2)));
@@ -1417,7 +1409,7 @@ FPTMbase::RunTest(int tid)
 }  // end RunTest
 
 
-// MAG 
+// MAG resets the event times by 'interval'
 int
 FPTMbase::ResetDelay(int interval)
 {
@@ -1456,7 +1448,6 @@ FPTMbase::ResetDelay(int interval)
 } // end ResetDelay
 
 
-// MAG 160705 todo: clean up the heinous memory leaks in this subroutine
 // MAG resets value of indicated BACnet object on controller if it's been overwritten.
 int
 FPTMbase::RunReset(int rid)
@@ -1473,7 +1464,7 @@ FPTMbase::RunReset(int rid)
 	if (rid >= (int)TRlist[TRactive].size()) return 0;
 	if (rid < 0) return 0;
 
-	idev = TRlist[TRactive][rid].GetDevice();
+	idev = GetDeviceIndex( TRlist[TRactive][rid].GetDeviceID());
 	if (idev < 0) return 0;	// device not set
 	if (idev >= (int)BACnetList.size()) return 0;
 
@@ -1497,7 +1488,7 @@ FPTMbase::RunReset(int rid)
 		iph.prty[0] = writePriorityLevel;
 		sprintf_s(iph.bv[0], 20, "0");
 
-		status.Format(L"Writing RESET value to device %d MAC ", TRlist[TRactive][rid].GetDevice());
+		status.Format(L"Writing RESET value to device %d MAC ", TRlist[TRactive][rid].GetDeviceID());
 		status += iph.mac[0];
 		status += " net = ";
 		cs1.Format(L"%d", iph.net[0]);
@@ -1515,14 +1506,12 @@ FPTMbase::RunReset(int rid)
 
 		if ((mybd->GetConfigID() == 4) || (mybd->GetConfigID() == 2)) {
 			theApp.m_BACdlg->m_status.AddString(cs1);
-			// always send reset to outofservice
+			// always send reset to outofservice- note iph.prop=81
 			i = BACdll::WriteObjPropertyByDevice(1, iph.devObjInst, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
-			//i = BACdll::WriteObjProperty(1, iph.mac, iph.net, iph.router, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
 
 			sprintf_s(iph.bv[0], 20, "NULL");
 			iph.prop[0] = 85;
 			i = BACdll::WriteObjPropertyByDevice(1, iph.devObjInst, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
-			//i = BACdll::writePVProperty(1, iph.mac, iph.net, iph.router, iph.obj, iph.inst, iph.prty, iph.bv, fault);
 		} else {
 			status += " IP = ";
 			status += iph.ip[0][0];
@@ -1535,16 +1524,14 @@ FPTMbase::RunReset(int rid)
 			// always send reset to outofservice
 
 			i = BACdll::WriteObjPropertyByDevice(1, iph.devObjInst, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
-			//i = BACdll::writeObjPropertyIPch(1, iph.mac, iph.ip, iph.ipport, iph.net, iph.router, iph.routerip, iph.routerport, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
 
 			sprintf_s(iph.bv[0], 20, "NULL");
 			iph.prop[0] = 85;
 
 			i = BACdll::WriteObjPropertyByDevice(1, iph.devObjInst, iph.obj, iph.inst, iph.prop, iph.index, iph.prty, iph.bv, fault);
-			//i = BACdll::writePVPropertyIP(1, iph.mac, iph.ip, iph.ipport, iph.net, iph.router, iph.routerip, iph.routerport, iph.obj, iph.inst, iph.prty, iph.bv, fault);
 		}
 	} else {
-		status.Format(L"NOT writing RESET value to device %d MAC, leaving in original state out-of-service == 1 (checkOOS == 0)", TRlist[TRactive][rid].GetDevice());
+		status.Format(L"NOT writing RESET value to device %d MAC, leaving in original state out-of-service == 1 (checkOOS == 0)", TRlist[TRactive][rid].GetDeviceID());
 		theApp.m_BACdlg->m_status.AddString(status);
 	}
 
@@ -1591,8 +1578,6 @@ FPTMbase::RunPeriodic()
 	reportT2 << CT2A(cs1) << std::endl;
 
 	for (size_t pi = 0; pi < testSteps[iTR][iTS].piList.size(); pi++) {
-		// MAG 251217 we only need to read from VARlist
-
 		varIndex1 = testSteps[iTR][iTS].piList[pi].GetExpressionIndex();
 		if ((varIndex1 < 0) || (varIndex1 >= (int)theApp.myFPTM.VARlist.size())) {
 			retVal = 0;
@@ -1644,7 +1629,7 @@ FPTMbase::RunPeriodic()
 }  // end RunPeriodic
 
 
-// Gemchecked
+// MAG deletes an item from TRlist
 int
 FPTMbase::DeleteTask(int rid)
 {
@@ -1668,12 +1653,13 @@ FPTMbase::DeleteTask(int rid)
 	return 1;
 }
 
+// Not implemented here
+//int
+//FPTMbase::AddTask()
+//{
+//	return 1;
+//}
 
-int
-FPTMbase::AddTask()
-{
-	return 1;
-}
 
 // MAG save test script file in XML format
 // MAG 260326 todo: remove legacy sprintf_s
@@ -1738,9 +1724,8 @@ FPTMbase::SaveToFile(char* opname)
 
 				BACnetList[i].GetIP(ip);
 				if (ip[0] > 0) {
-					//sprintf_s(nodedata, 50, "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
 					cs2.Format(L"%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
-					ss1 = CStringA(cs2);	// MAG 260326 update to use string
+					ss1 = CStringA(cs2);
 					filex.addprop(curnode, "ip", &ss1);
 					filex.addprop(curnode, "ipport", BACnetList[i].GetIPPort());
 				}
@@ -1753,9 +1738,8 @@ FPTMbase::SaveToFile(char* opname)
 
 				BACnetList[i].GetRouterIP(ip);
 				if (ip[0] > 0) {
-					//sprintf_s(nodedata, 50, "%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
 					cs2.Format(L"%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
-					ss1 = CStringA(cs2);	// MAG 260326 update to use string
+					ss1 = CStringA(cs2);	
 					filex.addprop(curnode, "routerip", &ss1);
 
 					filex.addprop(curnode, "routeripport", BACnetList[i].GetRouterPort());
@@ -1764,7 +1748,6 @@ FPTMbase::SaveToFile(char* opname)
 				// write device object instance ##
 				fpr = BACnetList[i].GetDevObjInst();
 				if (fpr >= 0) {
-					//sprintf_s(nodedata, "%d", fpr);
 					filex.addprop(curnode, "devinst", fpr);
 				} // else will not have instance
 
@@ -1778,7 +1761,7 @@ FPTMbase::SaveToFile(char* opname)
 				// MAG 250617 save named points as <point />
 				// scan through namedpoints, check if ID == i, then save if it matches
 				for (j = 0;j < (int)namedPointList.size();j++) {
-					if (namedPointList[j].GetDevice() == i) {
+					if (namedPointList[j].GetDeviceID() == BACnetList[i].GetDevObjInst()) {
 						subnode = filex.createElement(curnode, "point");  // subnode is point
 
 						switch (namedPointList[j].GetBACnetObject()) {
@@ -1798,9 +1781,9 @@ FPTMbase::SaveToFile(char* opname)
 
 						filex.addprop(subnode, "id", namedPointList[j].GetInstance());
 						ss1 = namedPointList[j].GetLabel();
-						filex.addprop(subnode, "label", &ss1);
+						if(ss1.size() > 0) filex.addprop(subnode, "label", &ss1);
 						ss1 = namedPointList[j].GetDescription();
-						filex.addprop(subnode, "description", &ss1);
+						if (ss1.size() > 0) filex.addprop(subnode, "description", &ss1);
 					}
 				}
 			}
@@ -1856,7 +1839,7 @@ FPTMbase::SaveToFile(char* opname)
 				filex.addprop(subnode, "id", i);
 
 				ss1 = "bacdevice";
-				cs2.Format(L"%d", TRlist[evLoop][i].GetDevice());
+				cs2.Format(L"%d", TRlist[evLoop][i].GetDeviceID());
 				ss2 = CStringA(cs2);
 				curnode = filex.createElement(subnode, &ss1, &ss2);
 
@@ -1867,8 +1850,7 @@ FPTMbase::SaveToFile(char* opname)
 					ss2 = CStringA(cs2);
 					ss1 = "eventTime";
 					curnode = filex.createElement(subnode, &ss1, &ss2);
-				}
-				else {	// type="offset"
+				} else {	// type="offset"
 					tNode = TRlist[evLoop][i].GetEventTime();
 					tSpan = tNode - tFirst;
 					cs2.Format(L"%d", (int)tSpan.GetTimeSpan());
@@ -1998,7 +1980,6 @@ FPTMbase::SaveToFile(char* opname)
 
 			// MAG 250424 TODO add save mathvar and periodic inputs
 		}
-
 	}  // end EVENTS loop
 
 	// write TESTS
@@ -2019,8 +2000,6 @@ FPTMbase::SaveToFile(char* opname)
 			VARlist[TESTlist[tLoop][i].GetVarIndex()].GetLabel(nodedata);
 			subnode = filex.createElement(curnode, "var", nodedata);
 
-			//sprintf_s(nodedata, "%f", TESTlist[tLoop][i].GetValue());
-			//subnode = filex.createElement(curnode, "value", nodedata);  MAG convert to use native float version
 			subnode = filex.createElement(curnode, "value", TESTlist[tLoop][i].GetValue());
 
 			subnode = filex.createElement(curnode, "relate", TESTlist[tLoop][i].GetRelate());
@@ -2047,7 +2026,7 @@ FPTMbase::SaveToFile(char* opname)
 				subnode = filex.createElement(curnode, "testNote", &ss1);
 			}
 		}
-	}
+	}  // end loop through TRlist
 
 	// write PRIORITY
 	x1 = filex.createElement(BTMroot, "priorityLevel", writePriorityLevel);
@@ -2106,8 +2085,10 @@ FPTMbase::ReadFromFile(char* ipname)
 	CStringArray					errorList;
 	char							ch1[MAX_PATH] = {};		// used for misc and for save file
 	int								deviceID = 0;	// used as array index, for device currently being read
+	int								devid = 0;		// temp holder for device id
 	int								bool1 = 0;
 	int								i = 0;
+	int								j = 0;
 	int								evLoop = 0;
 	int								devObjInst = 0;		// MAG 260316 stores device object id
 	int								errorsFound = 0;	// MAG 180703 used to indicate if errors were found, used at end of sub for status
@@ -2141,20 +2122,30 @@ FPTMbase::ReadFromFile(char* ipname)
 	std::time_t						ttemp = 0;
 	struct tm						pntm;	// to hold previous node time
 	int								initBACnetCount = 0;
+	int								thisDeviceID = 0;  // used to map to BACnetList index when reading in device "id" or "devinst"
 	std::wifstream					ifop; // MAG 260330 handle for input file
+	int								devIDadapter = -1; // device id used for setting default adapter
+	char							errMsg[256] = {};
+	//unsigned char					ipToSet[4] = {};	// Save IP from device, after all is read use to set to default adapter
+	//unsigned char					ipToTest[4] = {};	// Save IP from device, after all is read use to set to default adapter
 
 
 	if(ipname != NULL){
 		filex.deleteElement(filex.getRoot());
-		//filex.read_xml_file(lopf);
-		filex.read_xml_file(ipname);
-		//fclose(lopf);
+		if (filex.read_xml_file(ipname) <= 0) {
+			theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not open input file:");
+			while (filex.GetLastError(errMsg) >= 0) theApp.m_BACdlg->m_status.AddString(errMsg);
+			return 0;
+		} else {
+			theApp.m_BACdlg->m_status.AddString(L"Read in XML config file.");
+		}
 	} else {
-		theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not open input file.");
+		theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not open input file, file name not provided.");
 		return 0;
 	}
 
 	initBACnetCount = BACnetList.size();
+	thisDeviceID = initBACnetCount;  // assume new devices will be added to end of BACnetList (until new device ID is found in list)
 
 	// MAG 2506011 Change working directory to one from last file dropped.
 	strncpy(ch1, ipname, MAX_PATH);
@@ -2163,7 +2154,6 @@ FPTMbase::ReadFromFile(char* ipname)
 	}
 	ch1[MAX_PATH - 1] = 0;  // ensure that ch1 is zero-terminated
 	i = strlen(ch1) - 1;
-
 	while ((ch1[i] != '\\')&&(i >= 0)) i--;
 	if (i > 0) {
 		ch1[i + 1] = 0;
@@ -2182,8 +2172,8 @@ FPTMbase::ReadFromFile(char* ipname)
 	// MAG 241028 add check for Taylor/CalNEXT-format XML spreadsheet
 	FPTMroot = filex.element_by_name(filex.getRoot(), "?mso-application");
 	if (FPTMroot != NULL) {
-		ReadCalNEXTScript();  // note- filex is member of app so visible in called subroutine
-		return 0;
+		return ReadCalNEXTScript();  // note- filex is member of app so visible in called subroutine
+		//return 0;
 	}
 
 	FPTMroot = filex.element_by_name(filex.getRoot(), "FPTM");
@@ -2211,8 +2201,7 @@ FPTMbase::ReadFromFile(char* ipname)
 	if (myprop != NULL) {
 		scriptLabel = myprop->data;
 		cs1.Format(L"Read script with name '%S'", scriptLabel.c_str());
-	}
-	else {
+	} else {
 		scriptLabel.clear();
 	}
 
@@ -2222,11 +2211,14 @@ FPTMbase::ReadFromFile(char* ipname)
 		if (x1 == NULL) 		x1 = filex.element_by_name(FPTMroot, "Devices");
 		if (x1 == NULL) 		x1 = filex.element_by_name(FPTMroot, "DEVICES");
 		// MAG NOTE- getprop returns NULL if x1 is NULL
-		myprop = filex.getprop(x1, "delete");	// MAG 160705 changed from "reset"
-		if (myprop != NULL) {
-			if (myprop->data.compare("1") == 0)
-				BACnetList.clear();
-		}
+		
+		// MAG 260922 remove this option, it is pointless after conversion to using device ID in events
+		//myprop = filex.getprop(x1, "delete");	// MAG 160705 changed from "reset"
+		//if (myprop != NULL) {
+		//	if (myprop->data.compare("1") == 0)
+		//		BACnetList.clear();
+		//}
+		
 		// MAG using a while loop so we can gracefully exit this part if needed (due to an error) and continue to events.
 		while (x1 != NULL) {
 			subnode = filex.element_by_name(x1, "device");
@@ -2240,17 +2232,31 @@ FPTMbase::ReadFromFile(char* ipname)
 					sprintf_s(ch1, "%s", myprop->data.c_str()); // check if this needs %s or %S
 					devObjInst = atoi(ch1);
 					bvar.SetDevObjInst(devObjInst);
-				} // else will remain at default -1
-
-				myprop = filex.getprop(subnode, "id");	// read the index from file
-				if (myprop == NULL) myprop = filex.getprop(subnode, "ID");
-				if (myprop == NULL) {
-					theApp.m_BACdlg->m_status.AddString(L"ERROR reading id: node not found");
+					deviceID = devObjInst;  // NOT used as INDEX!
+					for (i = 0; i < BACnetList.size(); i++){ // TODO find correct controller
+						if (BACnetList[i].GetDevObjInst() == devObjInst) {
+							bvar.SetIndex(i);
+							break;
+						}
+					}
+				} else {
+					theApp.m_BACdlg->m_status.AddString(L"ERROR reading DEVICE ID: node not found. Device ID is required.");
 					return(0);
 				}
-				i = atoi(myprop->data.c_str());
-				bvar.SetIndex(i);
 
+				// MAG 261026 id is not needed
+				// MAG 260922 modify code so device ID is required but id is not
+				//myprop = filex.getprop(subnode, "id");	// read the index from file
+				//if (myprop == NULL) myprop = filex.getprop(subnode, "ID");
+				//if (myprop != NULL) {
+				//	j = atoi(myprop->data.c_str());
+				//
+				//	bvar.SetIndex(j+ (BACnetList.size() - initBACnetCount));
+				//} 
+				//theApp.m_BACdlg->m_status.AddString(L"ERROR reading id: node not found");
+				//return(0);
+
+				/* MAG 260922 not using tcp/ip and ethernet network details, only using device id and who-is to get the details.
 				myprop = filex.getprop(subnode, "mac");
 				if (myprop == NULL) myprop = filex.getprop(subnode, "MAC");
 				if (myprop == NULL) {
@@ -2341,6 +2347,7 @@ FPTMbase::ReadFromFile(char* ipname)
 				} else {
 					i = bvar.AutoConfigID();
 				}
+				*/
 
 				myprop = filex.getprop(subnode, "label");
 				if (myprop == NULL) myprop = filex.getprop(subnode, "Label");
@@ -2349,7 +2356,7 @@ FPTMbase::ReadFromFile(char* ipname)
 					sprintf_s(ch1, 50, "%s", myprop->data.c_str());
 					bvar.SetDeviceLabel(ch1);
 				} else {
-					sprintf_s(ch1, 50, "Device%02d", bvar.GetIndex());
+					sprintf_s(ch1, 50, "Device%02d", deviceID);
 					bvar.SetDeviceLabel(ch1);
 				}
 
@@ -2370,40 +2377,45 @@ FPTMbase::ReadFromFile(char* ipname)
 						continue;
 					}
 
+					// if this device has points, then set this as the device to use for adapter 
+					devIDadapter = devObjInst;
+
 					myprop = filex.getprop(subnode2, "type");	// object
 					if (myprop != NULL) {
 						i = FindBACnetObjectType(myprop->data);
+						if (i == -1) {
+							cs1.Format(L"ERROR: Object type '%S' not allowed. Please review input file.", myprop->data.c_str());
+							theApp.m_BACdlg->m_status.AddString(cs1);
+							subnode2 = subnode->next;
+							continue;
+						}
 						mynp.SetBACnetObject(i);
-					}
-					else mynp.SetBACnetObject(0);
+					} else mynp.SetBACnetObject(0);
 
-					myprop = filex.getprop(subnode2, "id");		// instance
+					myprop = filex.getprop(subnode2, "id");		// object instance
 					if (myprop != NULL) {
 						mynp.SetInstance(stoi(myprop->data));
-					}
-					else mynp.SetInstance(0);
+					} else mynp.SetInstance(0);
 
 					myprop = filex.getprop(subnode2, "label");	// label
 					if (myprop != NULL) {
 						mynp.SetLabel(myprop->data);
-					}
-					else mynp.SetLabel("NA");
+					} else mynp.SetLabel("");
 
 					myprop = filex.getprop(subnode2, "description");	// description
 					if (myprop != NULL) {
 						mynp.SetDescription(myprop->data);
-					}
-					else mynp.SetDescription("NA");
+					} else mynp.SetDescription("");
 
 					myprop = filex.getprop(subnode2, "alias");	// alias
 					if (myprop != NULL) {
 						mynp.SetAlias(myprop->data);
-					}
-					//else mynp.SetAlias("NA"); // leave it blank
+					} else mynp.SetAlias(""); // leave it blank
 
-					mynp.SetDevice(deviceID);					// bacdevice
+					mynp.SetDeviceID(deviceID);					// bacdevice
 
 					namedPointList.push_back(mynp);
+					// MAG Note- all mynp elements are updated, no need to reset
 
 					subnode2 = subnode2->next; // look for next point
 				} // end of entering named point list
@@ -2670,7 +2682,14 @@ FPTMbase::ReadFromFile(char* ipname)
 								if (mynp.GetBACnetObject() >= 0) {  // check that it's valid, object == -1 for invalid
 									mtr.SetBACnetObject(mynp.GetBACnetObject());
 									mtr.SetInstance(mynp.GetInstance());
-									mtr.SetDevice(mynp.GetDevice());
+									mtr.SetDeviceID(mynp.GetDeviceID());
+									//devid = mynp.GetDeviceID();
+									//for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
+									//	if (BACnetList[ii].GetDevObjInst() == devid) {
+									//		mtr.SetDevice(ii);
+									//		break;
+									//	}
+									//}
 								}
 							}
 						} else { // search for object/instance/device
@@ -2681,25 +2700,44 @@ FPTMbase::ReadFromFile(char* ipname)
 							if (subnode != NULL) {
 								// MAG this appears to not be setting the correct value
 								i = atoi(subnode->data.c_str());	// read index value of bacdev, then find position in array
-								i += initBACnetCount;  // offset for number of controllers already read in before file
-								for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
-									if (BACnetList[ii].GetIndex() == i) {
-										i = ii;
-										bool1 = 1;  // found it!
-										break;
-									}
-								}
-								if (bool1 == 0) {
-									theApp.m_BACdlg->m_status.AddString(L"Error- In device setting for event, device not found.");
-									errorList.Add(L"Error- In device setting for event, device not found.");
-									i = 0;
-									errorsFound++;
-								}
-								mtr.SetDevice(i);
+								mtr.SetDeviceID(BACnetList[i + initBACnetCount].GetDevObjInst());
+								//// check for match with existing controller
+								//for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
+								//	if (BACnetList[ii].GetDevObjInst() == i) {
+								//		i = ii;
+								//		bool1 = 1;  // found it!
+								//		break;
+								//	}
+								//}
+								//if (bool1) {
+								//	mtr.SetDevice(i);  // sets the index of the controller in BACnetList- does not save device ID
+								//} else {  // check for array index style (previous method)
+								//	i += initBACnetCount;  // offset for number of controllers already read in before file
+								//	if (i > -1) {
+								//		for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
+								//			if (BACnetList[ii].GetIndex() == i) {
+								//				i = ii;
+								//				bool1 = 1;  // found it!
+								//				break;
+								//			}
+								//		}
+								//		if (bool1 == 0) {
+								//			theApp.m_BACdlg->m_status.AddString(L"Error- In device setting for event, device not found.");
+								//			errorList.Add(L"Error- In device setting for event, device not found.");
+								//			i = 0;
+								//			errorsFound++;
+								//		}
+								//	}
+								//	else {
+								//		cs1.Format(L"NOTE: Event %d device not set.", TRlist[evLoop].size());
+								//		errorList.Add(cs1);
+								//	}
+								//	mtr.SetDevice(i);
+								//}
 							} else {
 								theApp.m_BACdlg->m_status.AddString(L"Error- Find event with no device setting, please review settings file for errors.  Setting to device 0.");
 								errorList.Add(L"Error- Find event with no device setting, please review settings file for errors.  Setting to device 0.");
-								mtr.SetDevice(0);
+								//mtr.SetDevice(0);
 								errorsFound++;
 							}
 
@@ -2708,7 +2746,13 @@ FPTMbase::ReadFromFile(char* ipname)
 							if (subnode == NULL) subnode = filex.element_by_name(evnode, "Object");
 							if (subnode != NULL) {
 								i = FindBACnetObjectType(subnode->data);  // MAG 241127 add function to replace functionality moved to function
-								mtr.SetBACnetObject(i);
+								if (i == -1) {
+									cs1.Format(L"ERROR- Object type '%S' not allowed. Please review input file.", myprop->data.c_str());
+									theApp.m_BACdlg->m_status.AddString(cs1);
+									errorsFound++;
+								} else {
+									mtr.SetBACnetObject(i);
+								}
 							} else {
 								theApp.m_BACdlg->m_status.AddString(L"Error- Find event with no BACnet object type, please review settings file for errors.  Setting to AI.");
 								errorList.Add(L"Error- Find event with no BACnet object type, please review settings file for errors.  Setting to AI.");
@@ -3296,6 +3340,17 @@ FPTMbase::ReadFromFile(char* ipname)
 		}
 	}
 
+	// check if correct adapter needs to be set using ipToSet
+	if (adapterCount > 1) {
+		i = BACdll::GetDeviceAdapter(devIDadapter);
+		if (i >= 0) {
+			defaultAdapter = i;
+			BACdll::SetDefaultAdapter(i);
+			SetDefaultAdapter(i);
+			theApp.m_BACdlg->m_adapter_select.SetCurSel(i);
+		}
+	}
+
 	x1 = filex.element_by_name(FPTMroot, "LogFile");
 	if (evnode == NULL) evnode = filex.element_by_name(x1, "logfile");
 	if (evnode == NULL) evnode = filex.element_by_name(x1, "logFile");
@@ -3334,13 +3389,145 @@ FPTMbase::ReadFromFile(char* ipname)
 	theApp.m_BACdlg->m_status.AddString(L"Import complete.");
 
 	theApp.m_BACdlg->m_status.SetCurSel(theApp.m_BACdlg->m_status.GetCount() - 1);
-#ifdef USEAFDD
-	theApp.m_BACdlg->OnBnClickedResettimes();
-	theApp.m_BACdlg->OnBnClickedStart();
-#endif
 
 	return 1;
 } // end FPTMbase::ReadFromFile
+
+
+// MAG 261201
+// Purpose: Read map file data accessed through parameter xe. Called from ReadCalNEXTScript
+// NOTE: Parameter xe should point to an element named Worksheet with attribute ss:Name="Map"
+// NOTE: Only first three letters of attribut are checked, so "Mapping" "Map Sheet" or similar are acceptable
+// NOTE: Also to improve portability strings are set to lower case for comparison
+// XML format expected is:
+//  <Table ss:ExpandedColumnCount="6" ss:ExpandedRowCount="4" x:FullColumns="1" x:FullRows="1" ss:DefaultRowHeight = "15">
+//	<Column ss:Width="58.5" />
+//	<Column ss:Index="4" ss:Width="60.75" />
+//	<Column ss:Width="80.25" />
+//	<Row>
+//	<Cell><Data ss:Type="String">Description</Data></Cell>
+//  ...
+// NOTE: Column elements are not evaluated
+// NOTE: First Row is column headers (Description, Label, Alias, BACnet Type, BACnet Instance, BACnet Device ID)
+// NOTE: Subsequent rows are data (3x String, 2x Number)
+int		
+FPTMbase::ReadMapData(xml_element* xe) 
+{
+	xml_element*	elem1 = nullptr;
+	xml_element*	xtable = nullptr;
+	xml_element*	xrow = nullptr;
+	xml_element*	xcell = nullptr;
+	xml_element*	xdata = nullptr;
+	xml_props*		xprop = nullptr;
+	std::string		cellData;
+	int				cellIndex = 1;  // used to work with missing data indicated by <Cell ss:Index=... 
+	int				pointCount = 0;
+	int				failCount = 0;
+	NamedPoint		mynp;
+	CString			cs1;
+	CString			cs2;
+
+	if (xe == nullptr) return 0;
+
+	xprop = filex.getprop(xe, "ss:Name");
+	if (xprop == NULL) return 0;
+	cellData = xprop->data.substr(0,3);
+	if (!((cellData.compare("Map") == 0) || (cellData.compare("map") == 0) || (cellData.compare("MAP") == 0))) return 0; // Note !- if none of the strings are found return error
+
+	// Find Table element
+	xtable = filex.element_by_name(xe, "Table");
+	if (xtable == NULL) return 0;
+
+	// Find Row element (Column headers row)
+	xrow = filex.element_by_name(xtable, "Row");
+	if (xrow == NULL) return 0;
+	if (xrow->next == NULL) return 0;
+	
+	// Need to verify column headers? Do it here
+	
+	// advance to first data row
+	xrow = xrow->next;
+
+	// Read in Row data
+	cellIndex = 1;
+	while (xrow != NULL) {
+		// Find first Cell element (Description data)
+		xcell = filex.element_by_name(xrow, "Cell");
+		if (xcell == NULL) return 0;
+
+		while ((xcell != NULL)&&(cellIndex < 10)) {
+			// check for index shift
+			xprop = filex.getprop(xcell, "ss:Index");
+			if (xprop != NULL) {
+				cellIndex = stoi(xprop->data);
+			}
+
+			// Find the Data element
+			xdata = filex.element_by_name(xcell, "Data");
+			if (xdata == NULL) return 0;
+
+			switch (cellIndex) {
+			case 1: // Description
+				mynp.SetDescription(xdata->data);
+				break;
+			case 2: // Label
+				mynp.SetLabel(xdata->data);
+				break;
+			case 3: // Alias
+				mynp.SetAlias(xdata->data);
+				break;
+			case 4: // BACnet Object Type
+				mynp.SetBACnetObject(FindBACnetObjectType(xdata->data));
+				break;
+			case 5: // BACnet Object Instance
+				mynp.SetInstance(stoi(xdata->data));
+				break;
+			case 6: // BACnet Device Object Instance
+				mynp.SetDeviceID(stoi(xdata->data));
+				break;
+			default: // some kind of error? Panic!
+				while (xcell->next != nullptr) xcell = xcell->next;  // go to end of row
+				cellIndex = 10; // just a high number out of range for range check below
+				failCount++;
+			}
+			// do end of loop stuff
+			cellIndex++;
+			xcell = xcell->next;
+		}
+		if (cellIndex < 10) {
+			// MAG note same text as in BDS import
+			cs1.Format(L"  Add named point %S:%02d ", bacnetObjectTypes[mynp.GetBACnetObject()].c_str(), mynp.GetInstance());
+			if (mynp.GetLabel().size() > 0) {
+				cs2.Format(L"label: '%S' ", mynp.GetLabel().c_str());
+				cs1 += cs2;
+			}
+			if (mynp.GetAlias().size() > 0) {
+				cs2.Format(L"alias: '%S' ", mynp.GetAlias().c_str());
+				cs1 += cs2;
+			}
+			if (mynp.GetDescription().size() > 0) {
+				cs2.Format(L"description: '%S'", mynp.GetDescription().c_str());
+				cs1 += cs2;
+			}
+			theApp.m_BACdlg->m_status.AddString(cs1);
+
+			namedPointList.push_back(mynp);  // NOTE cellIndex range check to indicate if invalid named point is to be skipped
+			pointCount++;
+		}
+		mynp.Reset();
+		xrow = xrow->next;
+		cellIndex = 1;
+	}
+
+	cs1.Format(L"Added %d Named Points.", pointCount);
+	theApp.m_BACdlg->m_status.AddString(cs1);
+	if (failCount > 0) {
+		cs1.Format(L"NOTE: %d Named Points had errors and were not added.", failCount);
+		theApp.m_BACdlg->m_status.AddString(cs1);
+	}
+	// Nothing found to indicate error on return.
+	return 1;
+}
 
 
 // MAG 
@@ -3354,6 +3541,7 @@ FPTMbase::ReadCalNEXTScript()
 	xml_element*	x1 = NULL;		// devices or events
 	xml_element*	FileRoot = NULL;
 	xml_element*	worksheet = NULL;
+	xml_element*	mapsheet = NULL;  // if map is present this points to worksheet
 	xml_element*	xmlrow = NULL;
 	xml_element*	xmlcell = NULL;
 	xml_element*	subnode = NULL;	// subnode of device or event
@@ -3481,6 +3669,34 @@ FPTMbase::ReadCalNEXTScript()
 		theApp.m_BACdlg->m_status.AddString(cs1);
 		return 0;
 	}
+
+	// MAG 261201 Add search for mapping worksheet
+	mapsheet = worksheet;
+	// check if first worksheet is map
+	wsx = 0;  // used as bool for we found map
+	myprop = filex.getprop(mapsheet, "ss:Name");
+	if (myprop != NULL) {
+		if (myprop->data.substr(0, 3).compare("Map") == 0) { // found a Map worksheet!
+			wsx = 1;
+			// add reading in map
+			ReadMapData(mapsheet);
+			return 1;  // this is a map only config file
+		}
+	}
+
+	while ((wsx == 0) && (mapsheet->next != NULL)) {  // map not found yet, but there's another worksheet, check if it's map
+		mapsheet = mapsheet->next;
+		myprop = filex.getprop(mapsheet, "ss:Name");
+		if (myprop != NULL) {
+			if (myprop->data.substr(0, 3).compare("Map") == 0) { // found it!
+				wsx = 1;
+				// add reading in map
+				ReadMapData(mapsheet);
+			}
+		}
+	}
+	// end reading in map data
+
 	// V2 transfer XML to myWorksheet
 	// V2 transfer XML to myWorksheet
 	// V2 transfer XML to myWorksheet
@@ -3586,6 +3802,12 @@ FPTMbase::ReadCalNEXTScript()
 		myVar.SetValue(0.0); // can't assign value here as some references may not be read in yet. //inputRows[si]->subelement->data);
 		//MAG TODO 241126 set values when first column is read later
 		VARlist.push_back(myVar);
+		mynp = FindNamedPoint(myWorksheet[si + inputRowIndex][1]);
+		if (mynp.GetBACnetObject() < 0) {
+			cs1.Format(L"ERROR: *** Read variable '%S' with no point mapping. ***", myVar.GetLabel().c_str());
+			theApp.m_BACdlg->m_status.AddString(cs1);
+			noMapPoints++;
+		}
 	}
 
 	// read output labels, names, and toleraces
@@ -3606,6 +3828,12 @@ FPTMbase::ReadCalNEXTScript()
 		myVar.SetValue(0.0); // can't assign value here as some references may not be read in yet. //inputRows[si]->subelement->data);
 		//MAG TODO 241126 set values when first column is read later
 		VARlist.push_back(myVar);
+	}
+
+	// MAG 261026 save version block data
+	for (iCol = 0; iCol < 4; iCol++) {
+		versionBlockA.push_back(myWorksheet[iCol][0]);
+		versionBlockB.push_back(myWorksheet[iCol][1]);
 	}
 
 	cs1.Format(L"Input file parameters: inputs: %d  outputs: %d", inputRowCount, outputRowCount);
@@ -3897,8 +4125,8 @@ FPTMbase::ReadCalNEXTScript()
 								break;
 							case 'P': // =Periodic
 							case 'p':
-								if(ScanPeriodicString(cellData, &pi1) == 0){;
-								theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse Periodic statement.");
+								if(ScanPeriodicString(cellData, &pi1) == 0){
+									theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse Periodic statement.");
 									fileReport.push_back("ERROR: Could not parse Periodic statement:");
 									fileReport.push_back(cellData);
 									break;
@@ -3962,15 +4190,24 @@ FPTMbase::ReadCalNEXTScript()
 			if (mynp.GetBACnetObject() >= 0) {	// check for valid value
 				mytreq.SetBACnetObject(mynp.GetBACnetObject());
 				mytreq.SetInstance(mynp.GetInstance());
-				mytreq.SetDevice(mynp.GetDevice());
+				//mytreq.SetDevice(  );
+					
+				int devid = mynp.GetDeviceID();
+				mytreq.SetDeviceID(devid);
+				//for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
+				//	if (BACnetList[ii].GetDevObjInst() == devid) {
+				//		mytreq.SetDevice(ii);
+				//		break;
+				//	}
+				//}
 			} else {
-				cs1.Format(L"NOTE: *** Read point '%S' (%d, %d) with no point mapping. ***", cellData.c_str(), 1+i + inputRowIndex,1+iCol);
+				cs1.Format(L"NOTE: *** Read value '%S' for variable '%S' (%d, %d) with no point mapping. ***", cellData.c_str(), VARlist[i].GetLabel().c_str(), 1 + i + inputRowIndex, 1 + iCol);
 				theApp.m_BACdlg->m_status.AddString(cs1);
 				fileReport.push_back(std::string(CT2A(cs1)));//"ERROR: NOTE: Read point with no point mapping:");
 				fileReport.push_back(cellData);
 				mytreq.SetBACnetObject(0);
 				mytreq.SetInstance(0);
-				mytreq.SetDevice(0);
+				mytreq.SetDeviceID(-1);
 			}
 			mytrList.push_back(mytreq);
 			totalEventCount++;
@@ -4254,15 +4491,25 @@ FPTMbase::ReadCalNEXTScript()
 			if (mynp.GetBACnetObject() >= 0) {	// check for valid value
 				mytreq.SetBACnetObject(mynp.GetBACnetObject());
 				mytreq.SetInstance(mynp.GetInstance());
-				mytreq.SetDevice(mynp.GetDevice());
+				
+				//mytreq.SetDevice(mynp.GetDevice());
+				mytreq.SetDeviceID(mynp.GetDeviceID());
+				//int devid = mynp.GetDeviceID();
+				//for (int ii = 0; ii < (int)BACnetList.size(); ii++) {
+				//	if (BACnetList[ii].GetDevObjInst() == devid) {
+				//		mytreq.SetDevice(ii);
+				//		break;
+				//	}
+				//}
+
 			} else {
-				cs1.Format(L"NOTE: *** Read point '%S' (%d, %d) with no point mapping. ***", cellData.c_str(), 1 + i + outputRowIndex, 1 + iCol);
+				cs1.Format(L"NOTE: *** Read value '%S' for variable '%S' (%d, %d) with no point mapping. ***", cellData.c_str(), VARlist[i+inputRowCount].GetLabel().c_str(), 1 + i + outputRowIndex, 1 + iCol);
 				theApp.m_BACdlg->m_status.AddString(cs1);
 				fileReport.push_back(std::string(CT2A(cs1)));
 				fileReport.push_back(cellData);
 				mytreq.SetBACnetObject(0);
 				mytreq.SetInstance(0);
-				mytreq.SetDevice(0);
+				mytreq.SetDeviceID(0);
 			}
 			//else { MAG 250418 don't want to reset this here!
 			//	mytreq.ResetLine(); // sets to init values, called if point map list is not loaded
@@ -4389,8 +4636,13 @@ FPTMbase::ReadBDSSettingsFile(xml_element* bdsDataPointList)
 	xml_props*		myprop = NULL;
 	xml_props		nullProp;
 	int				i = 0;
+	int				j = 0;
 	int				pointCount = 0;
 	int				deviceCount = 0;
+	int				deviceFound = 0; // is the read in device already in device list?
+	int				fdInst = -1;		// if device is found, this is it's index
+	int				errorCount = 0;
+	int				warningCount = 0;	// can still work with a warning, but something seems off (i.e. repeated tags in one line)
 	char			cjunk[MAX_PATH] = {};
 	char*			chp = NULL;
 	wchar_t			junk[MAX_PATH] = {};
@@ -4399,6 +4651,8 @@ FPTMbase::ReadBDSSettingsFile(xml_element* bdsDataPointList)
 	unsigned int	defaultPort = 0xBAC0; // MAG 220913 add this, set to 0xBAC0
 	BACdev			lbd;	// used with BDS config files
 	NamedPoint		mynp;
+	unsigned char	ipToSet[4] = {};	// Save IP from device, after all is read use to set to default adapter
+	unsigned char	ipToTest[4] = {};	// Save IP from device, after all is read use to set to default adapter
 
 	// MAG 260227 modify to focus DEV on device object id, other network info not required. Does need either device object id OR MAC.
 	nullProp.data = "NULL";
@@ -4406,163 +4660,254 @@ FPTMbase::ReadBDSSettingsFile(xml_element* bdsDataPointList)
 	while ((curdev != NULL) && (curdev->name.compare("dev") == 0)) { //if(strcmp(curdev->name,"dev") == 0){  // current node is a dev
 		lbd.Reset();
 
-		myprop = myxml.getprop(curdev, "MAC");
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "mac");
-		//if (myprop == NULL) {  // no recovering from this one!
-		//	theApp.m_BACdlg->m_status.AddString(L"ERROR in config file: Device MAC address not found.");
-		//	return 0;
-		//}
+		// read in device id
+		myprop = myxml.getprop(curdev, "id");
+		if (myprop == NULL) myprop = myxml.getprop(curdev, "ID");
+		if (myprop == NULL) myprop = myxml.getprop(curdev, "Id");
 		if (myprop != NULL) {
 			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetMAC(cjunk);
+			lbd.SetDevObjInst(cjunk);
+			j = atoi(cjunk);
+			deviceFound = 0;
+			fdInst = -1;
+			for (i = 0; i < BACnetList.size(); i++){
+				if (BACnetList[i].GetDevObjInst() == j) {
+					deviceFound = 1;
+					fdInst = i;
+				}
+			}
+		} else {
+			theApp.m_BACdlg->m_status.AddString(L"NOTE- devinst node not found. Carrying on...");
 		}
 
-		myprop = myxml.getprop(curdev, "IP");
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "ip");
-		if (myprop != NULL) {  // if there's an IP, also read port,  and router info
-			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetIP(cjunk);
-
-			// this only gets read in if there is an IP address
-			myprop = myxml.getprop(curdev, "IPport");  // this defaults to 0xBAC0 if not present
-			if (myprop == NULL) myprop = myxml.getprop(curdev, "ipport");
-			if (myprop == NULL) lbd.SetIPPort(defaultPort);//0xBAC0;
-			else {
-				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-				lbd.SetIPPort(cjunk); // check for hex etc. done in subroutine, how convenient! Also out of range is set to 0xBAC0
-			}
-		}
-
-		myprop = myxml.getprop(curdev, "routerIP");
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "routerip");
-		if (myprop != NULL) {  // if there's an IP, also read port
-			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetRouterIP(cjunk);
-
-			// this only gets read in if there is an IP address
-			myprop = myxml.getprop(curdev, "routerIPport");  // this defaults to 0xBAC0 if not present
-			if (myprop == NULL) myprop = myxml.getprop(curdev, "routeripport");
-			if (myprop == NULL) lbd.SetRouterPort(defaultPort);//0xBAC0;
-			if (myprop != NULL) {
-				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-				lbd.SetRouterPort(cjunk); // check for hex etc. done in subroutine, how convenient! Also out of range is set to 0xBAC0
-			}
-			myprop = myxml.getprop(curdev, "routerMAC");
-			if (myprop == NULL) myprop = myxml.getprop(curdev, "routermac");
-			if (myprop == NULL) myprop = myxml.getprop(curdev, "RouterMAC");
-			if (myprop != NULL) {
-				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-				lbd.SetRouterMAC(cjunk);
-			}
-			//else {
-			//	theApp.m_BACdlg->m_status.AddString(L"ERROR in config file: Router IP found but Router MAC not found.");
+		if (fdInst == -1) {  // if device was not already known, read the rest of the dev config...
+			myprop = myxml.getprop(curdev, "MAC");
+			if (myprop == NULL) myprop = myxml.getprop(curdev, "mac");
+			//if (myprop == NULL) {  // no recovering from this one!
+			//	theApp.m_BACdlg->m_status.AddString(L"ERROR in config file: Device MAC address not found.");
 			//	return 0;
 			//}
+			if (myprop != NULL) {
+				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+				lbd.SetMAC(cjunk);
+			}
+
+			myprop = myxml.getprop(curdev, "IP");
+			if (myprop == NULL) myprop = myxml.getprop(curdev, "ip");
+			if (myprop != NULL) {  // if there's an IP, also read port,  and router info
+				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+				lbd.SetIP(cjunk);
+				lbd.GetIP(ipToSet); // use to find correct adapter after file is read in
+
+				// this only gets read in if there is an IP address
+				myprop = myxml.getprop(curdev, "IPport");  // this defaults to 0xBAC0 if not present
+				if (myprop == NULL) myprop = myxml.getprop(curdev, "ipport");
+				if (myprop == NULL) lbd.SetIPPort(defaultPort);//0xBAC0;
+				else {
+					sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+					lbd.SetIPPort(cjunk); // check for hex etc. done in subroutine, how convenient! Also out of range is set to 0xBAC0
+				}
+			}
+
+			myprop = myxml.getprop(curdev, "routerIP");
+			if (myprop == NULL) myprop = myxml.getprop(curdev, "routerip");
+			if (myprop != NULL) {  // if there's an IP, also read port
+				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+				lbd.SetRouterIP(cjunk);
+
+				// this only gets read in if there is an IP address
+				myprop = myxml.getprop(curdev, "routerIPport");  // this defaults to 0xBAC0 if not present
+				if (myprop == NULL) myprop = myxml.getprop(curdev, "routeripport");
+				if (myprop == NULL) lbd.SetRouterPort(defaultPort);//0xBAC0;
+				if (myprop != NULL) {
+					sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+					lbd.SetRouterPort(cjunk); // check for hex etc. done in subroutine, how convenient! Also out of range is set to 0xBAC0
+				}
+				myprop = myxml.getprop(curdev, "routerMAC");
+				if (myprop == NULL) myprop = myxml.getprop(curdev, "routermac");
+				if (myprop == NULL) myprop = myxml.getprop(curdev, "RouterMAC");
+				if (myprop != NULL) {
+					sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+					lbd.SetRouterMAC(cjunk);
+				}
+				//else {
+				//	theApp.m_BACdlg->m_status.AddString(L"ERROR in config file: Router IP found but Router MAC not found.");
+				//	return 0;
+				//}
+			}
+
+			// MAG 260210 TODO: implement devinst in BDS as shown here
+			// read device object instance ##
+			// //Moved up in order
+			//myprop = myxml.getprop(curdev, "devinst");  // 
+			//if (myprop == NULL) myprop = myxml.getprop(curdev, "devInst");
+			//if (myprop != NULL) {
+			//	sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+			//	lbd.SetDevObjInst(atoi(cjunk));
+			//} // else will remain at default -1
+
+			// read net
+			myprop = myxml.getprop(curdev, "net");  // this defaults to 0xBAC0 if not present
+			if (myprop == NULL) myprop = myxml.getprop(curdev, "Net");
+			if (myprop != NULL) {
+				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+				lbd.SetNet(cjunk);
+			} // else net will remain at zero
+
+			myprop = myxml.getprop(curdev, "label");  // this defaults to 0xBAC0 if not present
+			if (myprop == NULL) myprop = myxml.getprop(curdev, "Label");
+			if (myprop != NULL) {
+				sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
+				lbd.SetDeviceLabel(cjunk);
+			} else {
+				myprop = &nullProp;  // MAG 251203 add to prevent null myprop below
+			}
+
+			lbd.AutoConfigID();
+			BACnetList.push_back(lbd);
+			deviceCount++;
+
+			cs1.Format(L"Read device %02d label '%S'", (int)BACnetList.size(), myprop->data.c_str());
+			theApp.m_BACdlg->m_status.AddString(cs1);
+			mynp.SetDeviceID(lbd.GetDevObjInst());
+		} else {  // if device was already known
+			mynp.SetDeviceID(lbd.GetDevObjInst());  // MAG 261110 NOTE after code change these cases are identical, check if can remove if/else and put this after
 		}
-
-		// MAG 260210 TODO: implement devinst in BDS as shown here
-		// read device object instance ##
-		myprop = myxml.getprop(curdev, "devinst");  // 
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "devInst");
-		if (myprop != NULL) {
-			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetDevObjInst(atoi(cjunk));
-		} // else will remain at default -1
-
-		// read net
-		myprop = myxml.getprop(curdev, "net");  // this defaults to 0xBAC0 if not present
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "Net");
-		if (myprop != NULL) {
-			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetNet(cjunk);
-		} // else net will remain at zero
-
-		myprop = myxml.getprop(curdev, "label");  // this defaults to 0xBAC0 if not present
-		if (myprop == NULL) myprop = myxml.getprop(curdev, "Label");
-		if (myprop != NULL) {
-			sprintf_s(cjunk, "%s", myprop->data.c_str()); // check if this needs %s or %S
-			lbd.SetDeviceLabel(cjunk);
-		} else {
-			myprop = &nullProp;  // MAG 251203 add to prevent null myprop below
-		}
-
-		lbd.AutoConfigID();
-		BACnetList.push_back(lbd);
-		deviceCount++;
-
-		cs1.Format(L"Read device %02d label '%S'", (int)BACnetList.size(), myprop->data.c_str());
-		theApp.m_BACdlg->m_status.AddString(cs1);
 
 		// now search for points in this dev
-		// MAG 240527 NOTE- refer to BDS code if reading points is added, bds31.cpp line 6681 starting point
+		// MAG 240527 NOTE- refer to BDS code if reading points is added or modified, bds31.cpp line 6681 starting point
 		
-		mynp.SetDevice(BACnetList.size() - 1);
 		
 		dpl = myxml.element_by_name(curdev, "point");
 		while (dpl != NULL) {  // found a point!
 			myprop = myxml.getprop(dpl, "type");
+			if(myprop == NULL) myprop = myxml.getprop(dpl, "Type");
 			if (myprop != NULL) {
 				i = FindBACnetObjectType(myprop->data);
-				mynp.SetBACnetObject(i);
+				if (i == -1) {
+					cs1.Format(L"ERROR: Object type '%S' not allowed. Please review input file.", myprop->data.c_str());
+					theApp.m_BACdlg->m_status.AddString(cs1);
+					dpl = dpl->next;
+					errorCount++;
+					continue;
+				} else {
+					mynp.SetBACnetObject(i);
+				}
 			} else {
+				cs1.Format(L"ERROR: point element %d has no BACnet object type.", pointCount);
+				theApp.m_BACdlg->m_status.AddString(cs1);
 				dpl = dpl->next;
+				errorCount++;
+				continue;
+			}
+
+			myprop = myxml.getprop(dpl, "id"); // instance
+			if (myprop == NULL) myprop = myxml.getprop(dpl, "ID");
+			if (myprop != NULL) {
+				mynp.SetInstance(stoi(myprop->data));
+			} else {
+				cs1.Format(L"ERROR: point element %d has no BACnet object instance.", pointCount);
+				theApp.m_BACdlg->m_status.AddString(cs1);
+				dpl = dpl->next;
+				errorCount++;
 				continue;
 			}
 
 			myprop = myxml.getprop(dpl, "label");
+			if (myprop == NULL) myprop = myxml.getprop(dpl, "Label");
 			if (myprop != NULL) {
 				mynp.SetLabel(myprop->data);
-			} else {
-				dpl = dpl->next;
-				continue;
-			}
+			} 
 
 			myprop = myxml.getprop(dpl, "description");
 			if(myprop == NULL) myprop = myxml.getprop(dpl, "Description");
 			if (myprop != NULL) {
 				mynp.SetDescription(myprop->data);
-			} else {
-				dpl = dpl->next;
-				continue;
-			}
+			} 
 
 			myprop = myxml.getprop(dpl, "alias");  // check for optional alias
 			if (myprop == NULL) myprop = myxml.getprop(dpl, "Alias");  // for backwards compatability
 			if (myprop != NULL) {
 				mynp.SetAlias(myprop->data);
-			} else {
-				dpl = dpl->next;
-				continue;
+			} 
+
+			namedPointList.push_back(mynp);	
+
+			cs1.Format(L"  Add named point %S:%02d ", bacnetObjectTypes[mynp.GetBACnetObject()].c_str(), mynp.GetInstance());
+			if (mynp.GetLabel().size() > 0) {
+				cs2.Format(L"label: '%S' ", mynp.GetLabel().c_str()); 
+				cs1 += cs2;
+			}
+			if(mynp.GetAlias().size() > 0){
+				cs2.Format(L"alias: '%S' ", mynp.GetAlias().c_str());
+				cs1 += cs2;	
+			}
+			if (mynp.GetDescription().size() > 0) {
+				cs2.Format(L"description: '%S'", mynp.GetDescription().c_str()); 
+				cs1 += cs2;
 			}
 
-			myprop = myxml.getprop(dpl, "id"); // instance
-			if (myprop != NULL) {
-				mynp.SetInstance(stoi(myprop->data));
-			} else {
-				dpl = dpl->next;
-				continue;
-			}
-
-			namedPointList.push_back(mynp);	// no need to reset mynp, all fields are rewritten when read is successful
-
-			cs1.Format(L"  Add named point label '%S' type %d  instance %d", mynp.GetLabel().c_str(),mynp.GetBACnetObject(),mynp.GetInstance());
 			theApp.m_BACdlg->m_status.AddString(cs1);
+			if (((mynp.GetAlias().compare(mynp.GetDescription()) == 0) &&( mynp.GetAlias().size() > 0)) ||  // (check if they're the same) && (check that they're both not zero length)
+				((mynp.GetAlias().compare(mynp.GetLabel()) == 0) &&( mynp.GetAlias().size() > 0)) ||
+				((mynp.GetLabel().compare(mynp.GetDescription()) == 0) &&( mynp.GetLabel().size() > 0))) {
+				cs1.Format(L"  NOTE: Duplicate strings found in Alias/Description/Label. The mapping file may be misconfigured.");
+				theApp.m_BACdlg->m_status.AddString(cs1);
+				warningCount++;
+			}
 
+			mynp.Reset();						// Reset mynp so unread fields aren't propagated.
 			pointCount++;
 			dpl = dpl->next;
 		}
-		if (pointCount > 0) {
-			cs1.Format(L"  Added %d named points.", pointCount);
-			theApp.m_BACdlg->m_status.AddString(cs1);
-			pointCount = 0;
-		}
+		//if (pointCount > 0) {
+		//	cs1.Format(L"  Added %d named points.", pointCount);
+		//	theApp.m_BACdlg->m_status.AddString(cs1);
+		//	pointCount = 0;
+		//}
 
 		curdev = curdev->next;
 		if (curdev == NULL) break;
 	}
 
-	cs1.Format(L"BDS mapping file has been read, found %d devices.", deviceCount);
+	// check if correct adapter needs to be set using ipToSet
+	if (adapterCount > 1) {
+		for (size_t i = 0; i < adapterCount; i++){
+			if (BACdll::GetAdapterIP(i, ipToTest)) {
+				if ((ipToSet[0] == ipToTest[0]) && (ipToSet[1] == ipToTest[1]) && (ipToSet[2] == ipToTest[2])) {
+					defaultAdapter = i;
+					BACdll::SetDefaultAdapter(i);
+					SetDefaultAdapter(i);
+					theApp.m_BACdlg->m_adapter_select.SetCurSel(i);
+					break;
+				}
+			}
+
+		}
+	}
+
+	//cs1.Format(L"BDS mapping file has been read, found %d devices.", deviceCount);
+	//theApp.m_BACdlg->m_status.AddString(cs1);
+	theApp.m_BACdlg->m_status.AddString(L"Input summary:");
+	cs1.Format(L"Devices: %d", deviceCount);
 	theApp.m_BACdlg->m_status.AddString(cs1);
+	cs1.Format(L"Named Points: %d", pointCount);
+	theApp.m_BACdlg->m_status.AddString(cs1);
+	cs1.Format(L"Errors: %d", errorCount);
+	theApp.m_BACdlg->m_status.AddString(cs1);
+	theApp.m_BACdlg->m_status.AddString(L"Import complete.");
+
+	if (warningCount > 0) {
+		cs1.Format(L" *** %d WARNINGS FOUND IMPORTING CONFIG FILE ***", warningCount);
+		theApp.m_BACdlg->m_status.AddString(cs1);
+		theApp.m_BACdlg->m_status.AddString(L" *** Review all warnings before starting the test! ***");
+	}
+
+	if (errorCount > 0) {
+		cs1.Format(L" *** %d ERRORS FOUND IMPORTING CONFIG FILE ***", errorCount);
+		theApp.m_BACdlg->m_status.AddString(cs1);
+		theApp.m_BACdlg->m_status.AddString(L" *** Review all errors before starting the test! ***");
+	}
 
 	return 1;
 }  // end ReadBDSSettingsFile
@@ -4692,6 +5037,7 @@ FPTMbase::FindVariablePos(std::string si)
 // MAG 241127 copy functionality from readfile, as it is needed in multiple locations
 // Upgraded as part of modifications for Taylor/CalNEXT
 // Returns the object type indicated in parameter si, or 0 (AI) on error.
+// MAG 260915 modify to return -1 on error
 int
 FPTMbase::FindBACnetObjectType(std::string si)
 {
@@ -4713,6 +5059,7 @@ FPTMbase::FindBACnetObjectType(std::string si)
 				i = 0;
 				cs1.Format(L"Error- Find event with BACnet object type not specified correctly (%S).  Setting to AI.", si.c_str());
 				theApp.m_BACdlg->m_status.AddString(cs1);
+				return -1;
 				break;
 		}  // end switch 1
 
@@ -4730,6 +5077,7 @@ FPTMbase::FindBACnetObjectType(std::string si)
 			default:
 				cs1.Format(L"Error- Find event with BACnet object type not specified correctly (%S).  Setting to AI.", si.c_str());
 				theApp.m_BACdlg->m_status.AddString(cs1);
+				return -1;
 				break; // leave as AI
 		}  // end switch 2
 	} else {
@@ -4843,7 +5191,7 @@ FPTMbase::GetInterpolatedValue(int testID)
 
 
 double
-FPTMbase::GetInterpolatedValue(int testID, int testTime)
+FPTMbase::GetInterpolatedValue(int testID, double testTime)
 {
 	double	x = 0.0;
 	double	rv = 0.0;
@@ -5237,6 +5585,7 @@ FPTMbase::ScanPeriodicString(std::string rs, PeriodicInput* pi)
 	int					mod = -1;
 	char*				mtypes = { "+-*/" };  // math types
 	CString				cs1;
+	MathVar				mymv = {};
 
 	// MAG 260616 deliminator removed in V20 as there is no longer an interval parameter
 	// determine deliminater
@@ -5259,14 +5608,24 @@ FPTMbase::ScanPeriodicString(std::string rs, PeriodicInput* pi)
 	//offset = FindVariablePos(parse_string);
 	// MAG after v20 no need to parse, is just one string
 	offset = FindVariablePos(rs);
-	if (offset == -1) {  // ERROR! oh no. Check if it's formatted "var+#"
-		// MAG NOTE this is not a recoverable error.
-		theApp.m_BACdlg->m_status.AddString(L"ERROR: Can not parse PERIODIC input string. Variable not found.");
-		cs1.Format(L"String: %S", rs.c_str());
-		theApp.m_BACdlg->m_status.AddString(cs1);
-		theApp.m_BACdlg->m_status.AddString(L"ERROR: Review and fix PERIODIC input string.");
-		return 0; 
+	if (offset == -1) {  // not an ERROR! oh no. Check if it's formatted "var+#"
+		// MAG 261207 add this code to allow PERIODIC to have math functions
+		offset = ScanMathStringToVar(rs, &mymv, 0);
+		if (offset == -1){
+			// MAG NOTE this is not a recoverable error.
+			theApp.m_BACdlg->m_status.AddString(L"ERROR: Can not parse PERIODIC input string. Variable not found.");
+			cs1.Format(L"String: %S", rs.c_str());
+			theApp.m_BACdlg->m_status.AddString(cs1);
+			theApp.m_BACdlg->m_status.AddString(L"ERROR: Review and fix PERIODIC input string.");
+			return 0;
+		}
+		pi->SetModType(mymv.GetVarOperator() - 1);
+		pi->SetModValue(mymv.GetVar2Value());
+		pi->SetExpressionIndex(mymv.GetVar1Index());
+		pi->SetPeriod(10);
+		// MAG end code added 261207
 
+		// for reference:
 		// attempt to recover? After v20 this is unlikely.
 		//for (size_t i = 0; (i < 4) && (mod == -1); i++) { // scan through mtypes
 		//	offset = parse_string.find(mtypes[i]);
@@ -5293,7 +5652,7 @@ FPTMbase::ScanPeriodicString(std::string rs, PeriodicInput* pi)
 	}
 
 	return 1;
-}
+}  // end ScanPeriodic
 
 
 // MAG 250205
@@ -5361,7 +5720,7 @@ FPTMbase::ScanMathString(std::string rs, int mathType, TimedRequest* tr)
 	tr->SetUseValue(0);
 
 	return 1;
-}
+}  // end ScanMathString
 
 
 // MAG 250206
@@ -5377,10 +5736,11 @@ FPTMbase::ScanMathString(std::string rs, int mathType, TimedRequest* tr)
 // Inputs:
 // rs: input string to read
 // tr: timed reques pointer to save values to
+// saveVar: is var saved to varList? Not needed for calls from Periodic, set to 0 for those
 // calculates:
 // mathType: see fprelate
 int
-FPTMbase::ScanMathStringToVar(std::string rs, MathVar* tr)
+FPTMbase::ScanMathStringToVar(std::string rs, MathVar* tr, bool saveVar)
 {
 	std::stringstream	sstr;
 	std::stringstream	sstrv3;
@@ -5494,9 +5854,7 @@ FPTMbase::ScanMathStringToVar(std::string rs, MathVar* tr)
 		dv1 = VARlist[v2index].GetValue();
 	} // NOTE dv1 holds value 2
 	runtimeVar++; // starts at 0
-	sstrv3 << "RV" << std::setfill('0') << std::setw(2) <<  runtimeVar << labelV1 << labelOp[mathType] << labelV2;
-
-	myfpv.SetLabel(sstrv3.str());
+	
 
 	initdv3 = VARlist[v1index].GetValue();
 
@@ -5509,9 +5867,13 @@ FPTMbase::ScanMathStringToVar(std::string rs, MathVar* tr)
 		default:
 			break; // this should never hit as mathtype is checked above
 	}
-	myfpv.SetValue(initdv3);
 
-	VARlist.push_back(myfpv);
+	if (saveVar) {
+		sstrv3 << "RV" << std::setfill('0') << std::setw(2) <<  runtimeVar << labelV1 << labelOp[mathType-1] << labelV2;
+		myfpv.SetLabel(sstrv3.str());
+		myfpv.SetValue(initdv3);
+		VARlist.push_back(myfpv);
+	}
 	tr->SetVarOutIndex(VARlist.size() - 1);
 
 	return 1;
@@ -5588,7 +5950,7 @@ FPTMbase::ScanInterpolateString(std::string rs, InterpolateValue* tr, TestStep* 
 			if (mod == -1) {
 				return 0;  // error found! TODO flesh this out
 			}
-			tr->SetVarIndexX(mod);
+			tr->SetVarIndexX(mv1.GetVarOutIndex());
 			mts->mvList.push_back(mv1);
 		} else {	// found a number
 			dv1 = std::stod(parse_string);
@@ -5641,7 +6003,7 @@ FPTMbase::ScanInterpolateString(std::string rs, InterpolateValue* tr, TestStep* 
 			tr->SetVarIndexY1(mv1.GetVarOutIndex());
 			mts->mvList.push_back(mv1);
 			offset = parse_string.find(')');
-			if (offset != std::string::npos) parse_string.erase(offset, 1); // erase ending ) so param 6 can be read in properly
+			if (offset != std::string::npos) parse_string.erase(offset, 1); // remove ending ) so param 6 can be read in properly
 		} else {	// found a number
 			dv1 = std::stod(parse_string);
 			tr->SetY1(dv1);
@@ -5650,7 +6012,7 @@ FPTMbase::ScanInterpolateString(std::string rs, InterpolateValue* tr, TestStep* 
 		tr->SetVarIndexY1(offset);
 	}
 
-	// note this doesn't work if prev was math like ADD(xxx)
+	// note if prev was math like ADD(xxx) then ending ) must be removed before this line
 	if (parse_string.find(')') == std::string::npos) {
 		std::getline(sstr, parse_string, rampDelim); // get param 6 minOut
 		while (parse_string[0] == ' ') parse_string.erase(0, 1);
@@ -5887,4 +6249,77 @@ FPTMbase::SetActiveColumn(int val)
 		return;
 	}
 	activeColumn = val;
+}
+
+
+// MAG 231203 Save named point list as XML mapping file
+void 
+FPTMbase::ExportMappingFile()
+{
+	CWaitCursor		cwait;
+	char			fileName2[MAX_PATH] = {};
+	CString			pathName = L"FPTM Mapping File.xml";
+	std::wofstream	ofop;
+	CFileDialog		fileDlg(FALSE, L"xml", pathName, OFN_OVERWRITEPROMPT, L"XML Files (*.xml)|*.xml||");
+	FILE* op = nullptr;
+	errno_t errt = 0;
+
+	try {
+		if (fileDlg.DoModal() == IDOK) {
+			pathName = fileDlg.GetPathName();  // note we are not opening the file here, just getting the name
+			CT2A path_str(pathName);
+			errt = fopen_s(&op, path_str, "w");
+			if (errt != 0) return;
+		} else {
+			return;
+		}
+	}
+	catch (const std::exception& e) {
+		// Log the error message
+		CString err;
+		theApp.m_BACdlg->m_status.AddString(L"ERROR: Caught exception in SaveMappingFile!");
+		err.Format(L"ERROR: %S", e.what());
+		theApp.m_BACdlg->m_status.AddString(err);
+	}
+	catch (...) {
+		theApp.m_BACdlg->m_status.AddString(L"Problem opening SaveMappingFile dialog- try again.");
+	}
+
+	// output the XML
+	fprintf(op, "<?xml version=\"1.0\" ?>\n");
+	fprintf(op, "<?mso-application progid=\"Excel.Sheet\" ?>\n");
+	fprintf(op, "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n");
+	fprintf(op, "xmlns:o=\"urn:schemas-microsoft-com:office:office\"\n");
+	fprintf(op, "xmlns:x=\"urn:schemas-microsoft-com:office:excel\"\n");
+	fprintf(op, "xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\"\n");
+	fprintf(op, "xmlns:html=\"http://www.w3.org/TR/REC-html40\">\n");
+	fprintf(op, "<ExcelWorkbook xmlns=\"urn:schemas-microsoft-com:office:excel\" />\n");
+	fprintf(op, "<Worksheet ss:Name=\"Map\">\n");
+	fprintf(op, "<Table ss:ExpandedColumnCount=\"6\" >\n");
+	fprintf(op, "<Row>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">Description</Data></Cell>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">Label</Data></Cell>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">Alias</Data></Cell>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">BACnet Type</Data></Cell>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">BACnet Instance</Data></Cell>\n");
+	fprintf(op, "<Cell><Data ss:Type=\"String\">BACnet Device ID</Data></Cell>\n");
+	fprintf(op, "</Row>\n");
+
+	// for each DP, print Description, Label, BACnet Type, BACnet Instance, Device Object ID
+	for (size_t i = 0; i < namedPointList.size(); i++) {
+		fprintf(op, "<Row>\n");
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%s</Data></Cell>\n", namedPointList[i].GetDescription().c_str());
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%s</Data></Cell>\n", namedPointList[i].GetLabel().c_str());
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%s</Data></Cell>\n", namedPointList[i].GetAlias().c_str());
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%d</Data></Cell>\n", namedPointList[i].GetBACnetObject());
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%d</Data></Cell>\n", namedPointList[i].GetInstance());
+		fprintf(op, "<Cell><Data ss:Type=\"String\">%d</Data></Cell>\n", namedPointList[i].GetDeviceID());
+		fprintf(op, "</Row>\n");
+	}
+	fprintf(op, "</Table>\n");
+	fprintf(op, "</Worksheet>\n");
+	fprintf(op, "</Workbook>");
+	fclose(op);
+
+	return;
 }

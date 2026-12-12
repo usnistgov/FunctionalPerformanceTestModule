@@ -1,11 +1,11 @@
 #pragma once
 
 #include "stdafx.h"
-#include <stdio.h>
+//#include <stdio.h>
 #include <string>
 #include <vector>
-#include <string.h>
-#include <time.h>
+//#include <string.h>
+//#include <time.h>
 #include "InterpolateValue.h"
 
 //#include "FPvar.h"
@@ -17,7 +17,7 @@ class TestList {
 public:
 	TestList();
 
-	void			SetValue(double val) { /*prevValue = value;*/ value = val; }; //MAG 251218 NOTE prevValue is value at end of previous test step.
+	void			SetValue(double val) {  value = val; }; //MAG 251218 NOTE prevValue is value at end of previous test step.
 	const double	GetValue() { return value; };
 	void			BumpLastValue() { prevValue = value; };
 

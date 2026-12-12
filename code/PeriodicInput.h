@@ -1,11 +1,9 @@
 #pragma once
-#include <vector>
-#include <string>
-#include <sstream>
 // MAG 250204 
 // Purpose: To allow management of periodic value inputs. Input consists of a value/variable, and an interval.
 // Value is sent to controller at specified interval until next time step. Value is recalculated if necessary each time it is sent.
 // PeriodicInput is initiated in TestStep structure
+
 class PeriodicInput
 {
 protected:

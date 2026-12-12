@@ -15,7 +15,6 @@ BACdev::BACdev()
 	net = 10;
 	routeripport = 0xBAC0;
 	label[0] = 0;
-	//maxIndex = 0;
 	index = 0;
 	maxIndex++;
 	configID = -1;
@@ -36,7 +35,6 @@ BACdev::BACdev(int ind1)
 	net = 10;
 	routeripport = 0xBAC0;
 	label[0] = 0;
-	//maxIndex = 0;
 	index = 0;
 	maxIndex++;
 	configID = -1;
@@ -73,7 +71,7 @@ BACdev::SetMAC(char *nmac)
 {
 	char *cp = nmac;
 
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 	if (strlen(nmac) == 0) return(0);
 
 	if (strncmp(nmac, "0x", 2) == 0) cp += 2;
@@ -87,7 +85,7 @@ BACdev::SetMAC(char *nmac)
 int 
 BACdev::SetMAC(unsigned char *nmac)
 {
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 
 	sprintf_s(mac, "%X%X%X%X%X%X", nmac[0], nmac[1], nmac[2], nmac[3], nmac[4], nmac[5]);
 
@@ -99,7 +97,7 @@ BACdev::SetMAC(unsigned char *nmac)
 const int 
 BACdev::GetMAC(char *nmac)
 {
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 
 	try {
 		strncpy_s(nmac, 14, mac, 12);
@@ -136,9 +134,9 @@ BACdev::SetIP(unsigned char nip[4])
 int 
 BACdev::SetIP(char *nip)
 {
-	char *cp = NULL;
+	char *cp = nullptr;
 
-	if (nip == NULL) return 0;
+	if (nip == nullptr) return 0;
 
 	if (strcmp(nip, "0.0.0.0") == 0){
 		memset(ip, 0, 4 * sizeof(char));
@@ -151,7 +149,7 @@ BACdev::SetIP(char *nip)
 
 	for (int i = 1; i < 4; i++){
 		cp = strchr(cp, '.');
-		if (cp == NULL){
+		if (cp == nullptr){
 			ip[0] = 0;
 			return(0);
 		}
@@ -167,8 +165,6 @@ BACdev::SetIP(char *nip)
 int 
 BACdev::GetIP(unsigned char nip[4])
 {
-	if (nip == NULL) return 0;
-	
 	try {
 		memcpy(nip, ip, 4);
 	}
@@ -192,11 +188,8 @@ BACdev::GetIP(unsigned char nip[4])
 int
 BACdev::GetIP(unsigned int nip[4])
 {
-	if (nip == NULL) return 0;
-	
 	try {
-		for (size_t i = 0; i < 4; i++)
-		{
+		for (size_t i = 0; i < 4; i++){
 			nip[i] = ip[i];
 		}
 	}
@@ -230,12 +223,12 @@ BACdev::SetIPPort(char *nipp)
 {
 	int i = 0;
 
-	if (nipp == NULL) return(0);
+	if (nipp == nullptr) return(0);
 	
 	if (strlen(nipp) < 3) return 0;  // to catch strings like "0x". All valid values will be longer than this
 
 	if (strncmp(nipp, "0x", 2) == 0){
-		i = strtol(nipp, NULL, 16);
+		i = strtol(nipp, nullptr, 16);
 	} else {
 		i = atoi(nipp);
 	}
@@ -284,7 +277,7 @@ BACdev::SetNet(char *nipp)
 {
 	int i = 0;
 
-	if (nipp == NULL) return(0);
+	if (nipp == nullptr) return(0);
 
 	try {
 		i = atoi(nipp);
@@ -323,7 +316,7 @@ BACdev::SetNet(int nnet)
 int 
 BACdev::SetRouterMAC(char *nmac)
 {
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 	if (strlen(nmac) == 0) return(0);
 
 	strncpy_s(routermac, nmac, 12);
@@ -337,7 +330,7 @@ BACdev::SetRouterMAC(char *nmac)
 int 
 BACdev::SetRouterMAC(unsigned char *nmac)
 {
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 
 	sprintf_s(routermac, "%X%X%X%X%X%X", nmac[0], nmac[1], nmac[2], nmac[3], nmac[4], nmac[5]);
 	
@@ -349,7 +342,7 @@ BACdev::SetRouterMAC(unsigned char *nmac)
 int 
 BACdev::GetRouterMAC(char *nmac)
 {
-	if (nmac == NULL) return 0;
+	if (nmac == nullptr) return 0;
 
 	strncpy_s(nmac, 14, routermac, 12);
 	nmac[12] = 0;
@@ -372,9 +365,9 @@ BACdev::SetRouterIP(unsigned char nip[4])
 int
 BACdev::SetRouterIP(char *nip)
 {
-	char *cp = NULL;
+	char *cp = nullptr;
 
-	if (nip == NULL) return 0;
+	if (nip == nullptr) return 0;
 
 	cp = nip;
 	if (strcmp(nip, "0.0.0.0") == 0){
@@ -386,7 +379,7 @@ BACdev::SetRouterIP(char *nip)
 	for (int i = 1; i < 4; i++)
 	{
 		cp = strchr(cp, '.');
-		if (cp == NULL){
+		if (cp == nullptr){
 			routerip[0] = 0;
 			return(0);
 		}
@@ -419,10 +412,10 @@ BACdev::SetRouterPort(char *nipp)
 {
 	int i = 0;
 
-	if (nipp == NULL) return(0);
+	if (nipp == nullptr) return(0);
 	
 	if (strncmp(nipp, "0x", 2) == 0){
-		i = strtol(nipp, NULL, 16);
+		i = strtol(nipp, nullptr, 16);
 	} else {
 		i = atoi(nipp);
 	}
@@ -459,7 +452,7 @@ BACdev::SetRouterPort(int nipp)
 int 
 BACdev::Compare(BACdev *in2)
 {
-	if (in2 == NULL) return 0;
+	if (in2 == nullptr) return 0;
 
 	if (ipport != in2->ipport) return 0;
 	if (net != in2->net) return 0;
@@ -517,10 +510,10 @@ BACdev::SetDevObjInst(char *nid)
 {
 	int i = 0;
 
-	if (nid == NULL) return;
+	if (nid == nullptr) return;
 
 	if (strncmp(nid, "0x", 2) == 0) {
-		i = strtol(nid, NULL, 16);
+		i = strtol(nid, nullptr, 16);
 	} else {
 		i = atoi(nid);
 	}
@@ -534,7 +527,7 @@ BACdev::SetDevObjInst(char *nid)
 int 
 BACdev::GetDeviceLabel(char *newlabel)
 {
-	if (newlabel == NULL) return 0;
+	if (newlabel == nullptr) return 0;
 	strcpy_s(newlabel, 260, label);
 	
 	return 1;
@@ -544,7 +537,7 @@ BACdev::GetDeviceLabel(char *newlabel)
 int
 BACdev::SetDeviceLabel(char *newlabel)
 {
-	if (newlabel == NULL) return 0;
+	if (newlabel == nullptr) return 0;
 	strcpy_s(label, 260, newlabel);
 
 	return 1;
@@ -591,21 +584,21 @@ BACdev::AutoConfigID()
 
 // Converts string IP "127.0.0.1" to uchar array [127][0][0][1]
 int
-BACdev::IP_from_string(char* cpin, unsigned char* ip)
+BACdev::IP_from_string(char* cpin, unsigned char* nip)
 {
-	char* cp = NULL;
+	char* cp = nullptr;
 	int i = 0;
 
-	if (cpin == NULL) return(0);
-	if (ip == NULL) return(0);
+	if (cpin == nullptr) return(0);
+	if (nip == nullptr) return(0);
 	if (strlen(cpin) < 7) return(0);  // can't be shorter
 
 	cp = cpin;
 	try {
-		for (i = 0; (i < 4) && (cp != NULL); i++) {
-			ip[i] = (unsigned char)atoi(cp);
+		for (i = 0; (i < 4) && (cp != nullptr); i++) {
+			nip[i] = (unsigned char)atoi(cp);
 			cp = strchr(cp, '.');
-			if (cp != NULL) cp++;
+			if (cp != nullptr) cp++;
 		}
 	}
 	catch (const std::exception& e) {

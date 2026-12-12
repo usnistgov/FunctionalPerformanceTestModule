@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <limits>
 
-//#include "FPTM App.h"
 // MAG 250205 Add Class
 // Purpose: To store interpolate command values and to calculate the interpolated value.
 // Note this is to support Taylor/CalNEXT test scripts.

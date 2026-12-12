@@ -1,7 +1,5 @@
 #pragma once
 
-#define RAMPTIMER	31
-#define NEXTLIST	32
 // MAG 241231 create class to enable RAMP feature in Taylor/CalNEXT data files
 // Array of RampValue objects will be created for each TRlist.
 class RampValue
@@ -11,7 +9,7 @@ protected:
 	double	endValue;
 	// MAG 240115 RAMP will be updated wait for modifications
 	int		duration;	//NOTE update time in seconds, default to 10 with v20
-	int		updateSpan;	// time span interval at which value is updated (written to controller)
+	int		updateSpan;	// time span interval at which value is updated (written to controller) NOTE defaults to 10s
 	int		eventID;	// index in TRlist, the TR event this ramp is associated with
 	int		varStart;	// if > 0 variable value is used instead of startValue
 	int		varEnd;		// if > 0 variable value is used instead of endValue

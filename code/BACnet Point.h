@@ -6,7 +6,8 @@
 // Purpose: to hold info and metadata about one BACnet object on a controller.
 // Added as part of CalNEXT collaboration
 // MAG NOTE not implemented yet- maybe not necessary?
-// TODO Class is not finished (or used much). Might be redundant?
+// TODO Class is not finished (or used much). Might be redundant? If not used then remove.
+// Note this class has no functions (yet?) and has no corresponding cpp file.
 class BACnetPoint
 {
 protected:

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.13.35931.197
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12201.205 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Functional Performance Test Module", "Functional Performance Test Module.vcxproj", "{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}"
 EndProject
@@ -84,8 +84,8 @@ Global
 		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|Win32.ActiveCfg = Release|Win32
 		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|Win32.Build.0 = Release|Win32
 		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|Win32.Deploy.0 = Release|Win32
-		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|x64.ActiveCfg = Release|Win32
-		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|x64.Build.0 = Release|Win32
+		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|x64.ActiveCfg = Release|x64
+		{F76C3FF6-540A-45C9-B019-3387BDC4DCF4}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

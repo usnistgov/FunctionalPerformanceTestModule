@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "fpvar.h"
+//#include "fpvar.h"
 
 // MAG 241112
 // Class will hold "program BACnet point names" and "variable names" 

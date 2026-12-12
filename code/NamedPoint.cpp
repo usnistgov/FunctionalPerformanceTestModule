@@ -25,13 +25,25 @@ NamedPoint::SetInstance(int ninst)
 	return 1;
 }
 
-// MAG NOTE- check against BACnetList.size() before call to this subroutine!!!
+
 int
-NamedPoint::SetDevice(int ninst)
+NamedPoint::SetDeviceID(int ninst)
 {
 	if (ninst < 0) return 0;
+	if (ninst > 4194302) return 0;
 
-	bacdevice = ninst;
+	bacDeviceID = ninst;
 
 	return 1;
+}
+
+
+void
+NamedPoint::Reset()
+{
+	label		 = "";
+	description = "";
+	alias		 = "";
+	object		 = -1;
+	instance	 = -1;
 }

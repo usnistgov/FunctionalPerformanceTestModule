@@ -4,8 +4,6 @@
 #include "stdafx.h"
 #include "FPTM App.h"
 #include "MDateTimeCtrl.h"
-#include "FPTM App.h"
-
 
 // CMDateTimeCtrl
 
@@ -30,15 +28,19 @@ END_MESSAGE_MAP()
 
 // CMDateTimeCtrl message handlers
 #define SHIFTED 0x8000	// MAG 170323 used for getkeystate
-void CMDateTimeCtrl::OnDtnDatetimechange(NMHDR *pNMHDR, LRESULT *pResult)
+void 
+CMDateTimeCtrl::OnDtnDatetimechange(NMHDR *pNMHDR, LRESULT *pResult)
 {
+	if (pNMHDR == nullptr) return;
+	if (pResult == nullptr) return;
+
 	LPNMDATETIMECHANGE pDTChange = reinterpret_cast<LPNMDATETIMECHANGE>(pNMHDR);
 	// TODO: Add your control notification handler code here
 	int i = 0;
-	CTime	evtime;		// event timd
-	CTime	newtime;	// new time as set on controls
+	CTime		evtime{};	// event timd
+	CTime		newtime{};	// new time as set on controls
 	CTimeSpan	cts;
-	struct tm  ttime;	// = NULL;
+	struct tm	ttime {};
 	time_t		ttime2=0;
 
 	if (lineID < 0) return;
@@ -88,6 +90,7 @@ void CMDateTimeCtrl::OnDtnDatetimechange(NMHDR *pNMHDR, LRESULT *pResult)
 	return;
 }
 
+
 CMDateTimeCtrl::CMDateTimeCtrl(int lid)
 {
 	lineID = lid;
@@ -101,24 +104,24 @@ CMDateTimeCtrl::CMDateTimeCtrl(int lid)
 // time boxes have two modes- incrementing and non-incrementing
 // NOTE edge case- when events span more than one day, right clicking date fills clicked date
 // without accounting for changes in date- this is the intended behavior.
-void CMDateTimeCtrl::OnRButtonDown(UINT nFlags, CPoint point)
+void 
+CMDateTimeCtrl::OnRButtonDown(UINT nFlags, CPoint point)
 {
-	int i;
-	int timeLine;	// 1- I'm a time display  0- I'm a date display
-	CTime newtime;
-	CTime starttime;  // used for date changes, tracks time on clicked line
+	int i = 0;
+	int timeLine = 0;	// 1- I'm a time display  0- I'm a date display
+	CTime newtime{};
+	CTime starttime{};  // used for date changes, tracks time on clicked line
 	CTimeSpan delt = 0;
-	int startday;	// stores the calendar day of the clicked line
-	int j=1;
-	struct tm tnewtime;
+	int startday = 0;	// stores the calendar day of the clicked line
+	int j = 1;
+	struct tm tnewtime {};
 	
 	timeLine = (GetStyle() & DTS_TIMEFORMAT) == DTS_TIMEFORMAT;  // time format
 	if (timeLine) {
 		if (lastinc == 0) {
 			lastinc = 1;
 			delt = CTimeSpan(0, 0, 1, 0);
-		}
-		else {
+		} else {
 			lastinc = 0;
 			delt = CTimeSpan(0, 0, 0, 0);
 		}

@@ -11,11 +11,12 @@ protected:
 	std::string alias;		// Optional additional description, probably for BDS-FPTM mapping. Not a BACnet property.
 	int			object;		// BACnet object type (i.e. AI=0, BV=5, etc.)
 	int			instance;	// instance of BACnet object (i.e. 2 for AI02, 5 for BV05)
-	int			bacdevice;	// identifier for device, index into BACnetList (NOT device instance)
+	//int			bacdevice;	// identifier for device, index into BACnetList (NOT device instance) MAG 261110 deprecate this
+	int			bacDeviceID;// Device ID for point range 0-4,194,303 and -1 for unknown
 public:
-	NamedPoint() { object = instance = bacdevice = -1; };
-	NamedPoint(char* l1) { label = l1; object = instance = bacdevice = -1; }
-	NamedPoint(char* l1, int obj, int ins, int bac) { label = l1; object = obj; instance = ins; bacdevice = bac; }
+	NamedPoint() { object = instance = -1; bacDeviceID = -1; };
+	NamedPoint(char* l1) { label = l1; object = instance = -1; bacDeviceID = -1; }
+	NamedPoint(char* l1, int obj, int ins, int bac) { label = l1; object = obj; instance = ins; bacDeviceID = bac;  }
 
 	void GetLabel(char* opl) { if (opl != NULL) strcpy_s(opl, 30, label.data()); }
 	std::string GetLabel() { return label; };
@@ -44,8 +45,16 @@ public:
 	const int GetInstance() { return instance; };
 	
 	// Sets the value of bacdevice
-	int SetDevice(int id);// { bacdevice = id; };  // MAG NOTE - check against BACnetList.size() before call to this subroutine!!!
+	//int SetDevice(int id);// { bacdevice = id; };  // MAG NOTE - check against BACnetList.size() before call to this subroutine!!!
 	
 	// Returns the value of bacdevice
-	const int GetDevice() { return bacdevice; };
+	//const int GetDevice() { return bacdevice; };
+
+	// Sets the value of bacdevice
+	int SetDeviceID(int id);// { bacdevice = id; };  // MAG NOTE - check against BACnetList.size() before call to this subroutine!!!
+
+	// Returns the value of bacdevice
+	const int GetDeviceID() { return bacDeviceID; };
+
+	void Reset();  // reset all values to default
 };

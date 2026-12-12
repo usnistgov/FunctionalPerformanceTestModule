@@ -3,8 +3,6 @@
 
 #include "stdafx.h"
 #include "MDialog.h"
-#include "afxdialogex.h"
-
 
 // MDialog dialog
 
@@ -17,17 +15,22 @@ MDialog::MDialog(CWnd* pParent /*=NULL*/)
 	taskID = 0;
 }
 
+
 MDialog::~MDialog()
 {
 }
 
-void MDialog::DoDataExchange(CDataExchange* pDX)
+
+void 
+MDialog::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_EDIT1, m_tasklabel);
 }
 
-BOOL MDialog::OnInitDialog()
+
+BOOL 
+MDialog::OnInitDialog()
 {
 	CDialog::OnInitDialog();
 
@@ -43,13 +46,16 @@ BOOL MDialog::OnInitDialog()
 				  // EXCEPTION: OCX Property Pages should return FALSE
 }
 
-INT_PTR MDialog::DoModal(int id)
+
+INT_PTR 
+MDialog::DoModal(int id)
 {
 	// TODO: Add your specialized code here and/or call the base class
 
 	taskID = id;
 	return CDialog::DoModal();
 }
+
 
 // MAG not used- id is set in domodal override
 void 
@@ -71,15 +77,18 @@ END_MESSAGE_MAP()
 // MDialog message handlers
 
 // delete event
-void MDialog::OnBnClickedOk()
+void 
+MDialog::OnBnClickedOk()
 {
 	// TODO: Add your control notification handler code here
 	choiceValue = 1;
 	CDialog::OnOK();
 }
 
+
 // reset value
-void MDialog::OnBnClickedButton1()
+void 
+MDialog::OnBnClickedButton1()
 {
 	// TODO: Add your control notification handler code here
 	choiceValue = 2;
@@ -87,13 +96,10 @@ void MDialog::OnBnClickedButton1()
 }
 
 
-void MDialog::OnBnClickedCancel()
+void 
+MDialog::OnBnClickedCancel()
 {
 	// TODO: Add your control notification handler code here
 	choiceValue = 0;
 	CDialog::OnCancel();
 }
-
-
-
-

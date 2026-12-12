@@ -3,7 +3,7 @@
 double 
 RampValue::GetValueAtTime(int evTime)
 {
-	double rv;
+	double rv = 0.0;
 
 	if (evTime < 0) return startValue;
 	if (evTime > duration) return endValue;

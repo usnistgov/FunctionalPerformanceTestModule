@@ -1,7 +1,6 @@
 #pragma once
 
 #include "resource.h"
-//#include "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\atlmfc\include\afxwin.h"
 // MDialog dialog
 
 class MDialog : public CDialog

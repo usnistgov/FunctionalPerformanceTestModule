@@ -14,6 +14,7 @@ CMComboBox::CMComboBox()
 {
 
 	lineID = 0;
+	typeID = 0;
 }
 
 CMComboBox::~CMComboBox()
@@ -35,6 +36,8 @@ void CMComboBox::OnCbnSelchange()
 {
 	// TODO: Add your control notification handler code here
 	int i = GetCurSel();
+	int did = 0;  // device id if case 1
+
 	switch (typeID)
 	{
 		case 0:	// change read/write
@@ -43,7 +46,8 @@ void CMComboBox::OnCbnSelchange()
 			break;
 		//MAG need to finish these cases?
 		case 1:	// change BACnet device
-			theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][lineID + theApp.m_BACdlg->DisplayLineStart].SetDevice(i - 1);
+			did = theApp.myFPTM.BACnetList[i - 1].GetDevObjInst();
+			theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][lineID + theApp.m_BACdlg->DisplayLineStart].SetDeviceID(did);
 			break;
 		case 2: // change BACnet object
 			theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][lineID + theApp.m_BACdlg->DisplayLineStart].SetBACnetObjectIndex(i);
@@ -85,7 +89,7 @@ CMComboBox::OnRButtonDown(UINT nFlags, CPoint point)
 			}
 			cur--;  // offset for label line
 			for (i = lineID + 1 + theApp.m_BACdlg->DisplayLineStart; i < (int)theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size(); i++){
-				theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][i].SetDevice(cur);
+				theApp.myFPTM.TRlist[theApp.myFPTM.TRactive][i].SetDeviceID(theApp.myFPTM.BACnetList[cur].GetDevObjInst());
 			}
 			theApp.m_BACdlg->UpdateEvents();
 			break;

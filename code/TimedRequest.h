@@ -1,5 +1,5 @@
 #pragma once
-
+#include "stdafx.h"
 #include "FPvar.h"
 #include <atltime.h>  // for CTime and CTimeSpan
 
@@ -45,7 +45,8 @@ public:
 	TimedRequest(int dev, CTime	evTime, int obj, int inst, int rw, double val, FPvar *fp);
 	~TimedRequest();
 protected:
-	int		bacdevice;  // position in BACnetList
+	//int		bacdevice;  // position in BACnetList (index not DeviceID)
+	int		DeviceID;	// DeviceID of the controller the request targets (MAG 261110 MAG TODO finish adding this to replace bacdevice!!!
 	CTime	eventTime;	// time/date to set it off
 	int		object;		// BACnet object
 	int		instance;	// instance of BACnet object
@@ -82,9 +83,11 @@ public:
 	void		AdjustEventTime(CTimeSpan cts, int decr = 1);// { if (decr == 1) eventTime += cts; else eventTime -= cts; }; // add time by default, sub if decr != 1
 	void		SetValueLock() { valueLock = 1; };  // MAG no way to undo this on purpose
 
-	int			SetDevice(int id);			// Sets the value of bacdevice
+	//int			SetDevice(int id);			// Sets the value of bacdevice
+	int			SetDeviceID(int id);		// Sets the value of bacDeviceID
 
-	const int	GetDevice();				// Returns the value of bacdevice
+	//const int	GetDevice();				// Returns the value of Device
+	const int	GetDeviceID();				// Returns the value of DeviceID
 
 	int			SetBACnetObject(int nobj);	// sets the value of object
 	int			SetBACnetObjectIndex(int index);// sets the value of object by drop-down index, NOT setting instance

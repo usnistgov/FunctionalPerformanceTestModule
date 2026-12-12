@@ -1,7 +1,5 @@
 #pragma once
-//#include "BTMline.h"
-
-// CMDateTimeCtrl
+#include "stdafx.h"
 
 class CMDateTimeCtrl : public CDateTimeCtrl
 {

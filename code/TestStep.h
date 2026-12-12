@@ -1,10 +1,10 @@
 #pragma once
 #include "stdafx.h"
-#include <stdio.h>
+//#include <stdio.h>
 #include <string>
 #include <vector>
-#include <string.h>
-#include <time.h>
+//#include <string.h>
+//#include <time.h>
 #include <algorithm>
 
 #include "MathVar.h"
@@ -13,7 +13,7 @@
 // MAG 250203 Add Class TestStep
 // Purpose: provide method to connect TimedRequest elements with a time and a test, to help align with
 // Taylor/CalNEXT test steps.
-// NOTE on timekeeping- if a TRelement is NOT in a TestStep it keep its own time and interval. When in
+// NOTE on timekeeping- if a TRelement is NOT in a TestStep it keeps its own time and interval. When in
 // a TestStep then TRelement time and interval are set to the values in the TestStep!
 class TestStep
 {
