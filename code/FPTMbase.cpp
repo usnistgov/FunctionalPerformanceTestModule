@@ -1047,7 +1047,7 @@ FPTMbase::RunTests()
 
 	try {
 		testBlockChar += TRactive; // will remain as 'A' or increment to 'B' etc. as appropriate
-		theApp.m_BACdlg->m_status.AddString(L"Block Summary of Evaluation Results:");
+		theApp.m_BACdlg->m_status.AddStringTS(L"Block Summary of Evaluation Results:");
 		cs1.Format(L"%S Begin Test Block %c Summary Report. Block Description: \"%s\" Block \"%s\" containing %d tests.",
 			dts, testBlockChar, TRdata[TRactive].GetLabel(), TRdata[TRactive].GetTestIdentifier(), TESTlist[TRactive].size());
 		eventReport.push_back(std::string(CT2A(cs1)));
@@ -1055,18 +1055,18 @@ FPTMbase::RunTests()
 		eventReport.push_back(stst.str());
 
 		if (TESTlist[TRactive].size() == 0) {
-			theApp.m_BACdlg->m_status.AddString(L"There are NO tests entered.");
+			theApp.m_BACdlg->m_status.AddStringTS(L"There are NO tests entered.");
 			eventReport.push_back("There are NO tests entered.");
 			// run events instead (hack? for running resets)
 			if (TRlist[TRactive].size() == 0) return;
-			theApp.m_BACdlg->m_status.AddString(L"Sending test list...");
+			theApp.m_BACdlg->m_status.AddStringTS(L"Sending test list...");
 			for (i = 0; i < (int)TRlist[TRactive].size(); i++) {
 				RunRequest(i);
 			}
 			return;
 		} else {
 			cs1.Format(L"There are %d tests entered.", TESTlist[TRactive].size());
-			theApp.m_BACdlg->m_status.AddString(cs1);
+			theApp.m_BACdlg->m_status.AddStringTS(cs1);
 			//cs1.Format(L"%S: There are %d tests entered.", dts, TESTlist[TRactive].size());
 			//eventReport.push_back(std::string(CT2A(cs1)));
 		}
@@ -1116,32 +1116,32 @@ FPTMbase::RunTests()
 	}
 
 	cs1.Format(L"Test block %c PASS: %d/%d (%5.2f %%).", testBlockChar, passCount, TESTlist[TRactive].size(),100.0*passCount/TESTlist[TRactive].size());
-	theApp.m_BACdlg->m_status.AddString(cs1);
+	theApp.m_BACdlg->m_status.AddStringTS(cs1);
 	eventReport.push_back(std::string(CT2A(cs1)));
 
 	cs1.Format(L"Test block %c FAIL: %d/%d (%5.2f %%).", testBlockChar, failCount, TESTlist[TRactive].size(), 100.0 * failCount / TESTlist[TRactive].size());
-	theApp.m_BACdlg->m_status.AddString(cs1);
+	theApp.m_BACdlg->m_status.AddStringTS(cs1);
 	eventReport.push_back(std::string(CT2A(cs1)));
 
-	cs1.Format(L"Test block %c PASS %d (%5.2f %%) FAIL: %d.", testBlockChar, passCount, TESTlist[TRactive].size(), 100.0 * passCount / TESTlist[TRactive].size(), failCount);
-	theApp.m_BACdlg->m_status.AddString(cs1);
+	cs1.Format(L"Test block %c PASS %d (%5.2f %%).", testBlockChar, passCount, 100.0 * passCount / TESTlist[TRactive].size());
+	theApp.m_BACdlg->m_status.AddStringTS(cs1);
 	reportT1log.push_back(std::string(CT2A(cs1)));
 
 	if (failCount == 0) {
-		theApp.m_BACdlg->m_status.AddString(L"The test block has PASSED.");
+		theApp.m_BACdlg->m_status.AddStringTS(L"The test block has PASSED.");
 		eventReport.push_back(std::string("The test block has PASSED."));
 	} else {
-		theApp.m_BACdlg->m_status.AddString(L"The test block has FAILED.");
+		theApp.m_BACdlg->m_status.AddStringTS(L"The test block has FAILED.");
 		eventReport.push_back(std::string("The test block has FAILED."));
 	}
 
 	if (manualCount > 0) {
 		cs1.Format(L"NOTE- there are %d manual test(s) to review.", manualCount);
-		theApp.m_BACdlg->m_status.AddString(cs1);
+		theApp.m_BACdlg->m_status.AddStringTS(cs1);
 		eventReport.push_back(std::string(CT2A(cs1)));
 	} else {
 		cs1.Format(L"NOTE- there are no manual test(s) to review.");
-		theApp.m_BACdlg->m_status.AddString(cs1);
+		theApp.m_BACdlg->m_status.AddStringTS(cs1);
 		eventReport.push_back(std::string(CT2A(cs1)));
 	}
 
@@ -4317,7 +4317,12 @@ FPTMbase::ReadCalNEXTScript()
 						{
 							case 'D':  // ADD
 							case 'd':
-								ScanMathString(cellData, 0, &mytreq);
+								if (ScanMathString(cellData, 1, &mytreq) == 0) {
+									theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse ADD statement.");
+									fileReport.push_back("ERROR: Could not parse ADD statement:");
+									fileReport.push_back(cellData);
+									break;
+								}
 								break;
 							case 'N':  // ANY
 							case 'n':
@@ -4332,6 +4337,15 @@ FPTMbase::ReadCalNEXTScript()
 								break;
 						}
 						ScanMathString(cellData, 0, &mytreq);
+						break;
+					case 'D':  // DIV
+					case 'd':
+						if (ScanMathString(cellData, 4, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse DIV statement.");
+							fileReport.push_back("ERROR: Could not parse DIV statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
 						break;
 					case 'I':
 					case 'i': // Interpolate
@@ -4350,6 +4364,24 @@ FPTMbase::ReadCalNEXTScript()
 						mytreq.SetFPV(i + inputRowCount);
 						mytl.SetValue(mytreq.GetValue());  // primes value so prev value is filled below
 						mytl.SetUsePrevV1(1);
+						break;
+					case 'M':  // MULT
+					case 'm':
+						if (ScanMathString(cellData, 3, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse MULT statement.");
+							fileReport.push_back("ERROR: Could not parse MULT statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					case 'S':  // SUB
+					case 's':
+						if (ScanMathString(cellData, 2, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse SUB statement.");
+							fileReport.push_back("ERROR: Could not parse SUB statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
 						break;
 					default:
 						cs1.Format(L"ERROR: Unknown input formula with '='. %S", cellData.c_str());

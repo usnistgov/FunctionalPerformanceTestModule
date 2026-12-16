@@ -678,7 +678,7 @@ CFPTMDlg::OnTimer(UINT_PTR nIDEvent)
 						if (timer2off > timer2max) timer2max = timer2off;
 						timer2events++;
 						timer2off = 0;
-						sst << "Block " << iTR << " Step "<< iTS;
+						sst << dts.GetString() << "Block " << iTR << " Step "<< iTS;
 						timer2steps.push_back(sst.str());
 						sst.str("");
 					}
@@ -1249,7 +1249,7 @@ CFPTMDlg::OnBnClickedResettimes()
 	m_status.AddString(cs1);
 	m_status.SetRedraw(TRUE);
 	m_status.Invalidate();
-	m_status.SetCurSel(m_status.GetCount());
+	m_status.SetCurSel(m_status.GetCount()-1);
 
 	UpdateEvents();
 
@@ -2035,7 +2035,7 @@ CFPTMDlg::OnDropFiles(HDROP hDropInfo)
 	}
 	m_status.SetCurSel(m_status.GetCount() - 1);
 	FillStepJumper();
-	if(theApp.myFPTM.TRlist.size() > 0) OnBnClickedResettimes();	// MAG 261207 add this- update display if there's events
+	if((theApp.myFPTM.TRactive >= 0)&&(theApp.myFPTM.TRlist[theApp.myFPTM.TRactive].size() > 0)) OnBnClickedResettimes();	// MAG 261207 add this- update display if there's events
 	UpdateEvents();
 
 	CDialog::OnDropFiles(hDropInfo);
