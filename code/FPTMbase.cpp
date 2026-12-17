@@ -3786,7 +3786,7 @@ FPTMbase::ReadCalNEXTScript()
 	outputRowIndex = j;
 	outputRowCount = myWorksheet.size() - j;
 	if (outputRowCount < 0) {  // this indicates an error
-		cs1.Format(L"ERROR: Could not parse input file. Please check for format error.");
+		cs1.Format(L"ERROR: Could not parse input file. The file is missing section indicators '#'. Please check for format error.");
 		theApp.m_BACdlg->m_status.AddString(cs1);
 		return 0;
 	}
@@ -4409,10 +4409,48 @@ FPTMbase::ReadCalNEXTScript()
 					}
 				} else {
 					switch (cellData[0]) {
+					case 'A':
+					case 'a': // =ADD or =ANY
+						switch (cellData[1])
+						{
+						case 'D':  // ADD
+						case 'd':
+							if (ScanMathString(cellData, 1, &mytreq) == 0) {
+								theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse ADD statement.");
+								fileReport.push_back("ERROR: Could not parse ADD statement:");
+								fileReport.push_back(cellData);
+								break;
+							}
+							break;
+						case 'N':  // ANY
+						case 'n':
+							mytreq.SetValue(0.0);
+							mytl.SetRelate(5);
+							break;
+						default:
+							cs1.Format(L"ERROR: Unknown input formula with '>/>='. %S", cellData.c_str());
+							theApp.m_BACdlg->m_status.AddString(cs1);
+							fileReport.push_back("ERROR: NOTE: Unknown imput formula:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						ScanMathString(cellData, 0, &mytreq);
+						break;
+					case 'D':  // DIV
+					case 'd':
+						if (ScanMathString(cellData, 4, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse DIV statement.");
+							fileReport.push_back("ERROR: Could not parse DIV statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
 					case 'I':
 					case 'i': // Interpolate
 						// MAG TODO: check that interpolate is connected to mytreq (i.e. so it knows about the interpolate)
 						ScanInterpolateString(cellData, &myInterp, &myTestStep);
+						mytl.myInterpolate = myInterp;
+						myInterp.Reset();
 						break;
 					case 'l':
 					case 'L': // LAST
@@ -4425,9 +4463,37 @@ FPTMbase::ReadCalNEXTScript()
 						mytl.SetValue(mytreq.GetValue());  // primes value so prev value is filled below
 						mytl.SetUsePrevV1(1);
 						break;
-					default:// maybe a number?
-						mytl.SetValue(stod(cellData));
-						mytreq.SetValue(stod(cellData));
+					case 'M':  // MULT
+					case 'm':
+						if (ScanMathString(cellData, 3, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse MULT statement.");
+							fileReport.push_back("ERROR: Could not parse MULT statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					case 'S':  // SUB
+					case 's':
+						if (ScanMathString(cellData, 2, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse SUB statement.");
+							fileReport.push_back("ERROR: Could not parse SUB statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					default:
+						if ((std::isalpha(cellData[0])) || (std::ispunct(cellData[0]))) {  // check for alpha for puncuation that slipped through...
+							cs1.Format(L"ERROR: Unknown input formula with '>/>='. %S", cellData.c_str());
+							theApp.m_BACdlg->m_status.AddString(cs1);
+							fileReport.push_back("ERROR: NOTE: Unknown imput formula:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						if (myStyleListGrid[i + outputRowIndex][iCol] == '0')
+							mytreq.SetValue(stod(cellData));// normal cell, no %
+						else
+							mytreq.SetValue(100 * stod(cellData));// % cell
+						mytreq.SetUseValue(1);  // MAG 260114 we are using the value
 						break;
 					}
 				}
@@ -4449,26 +4515,84 @@ FPTMbase::ReadCalNEXTScript()
 					}
 				} else {
 					switch (cellData[0]) {
-						case 'I':
-						case 'i': // Interpolate
-							// MAG TODO: check that interpolate is connected to mytreq (i.e. so it knows about the interpolate)
-							ScanInterpolateString(cellData, &myInterp, &myTestStep);
-							break;
-						case 'l':
-						case 'L': // LAST
-							if (iCol == 3) { // first column, read init as last value
-								mytreq.SetValue(stod(myWorksheet[i + outputRowIndex][iCol]));
+					case 'A':
+					case 'a': // =ADD or =ANY
+						switch (cellData[1])
+						{
+						case 'D':  // ADD
+						case 'd':
+							if (ScanMathString(cellData, 1, &mytreq) == 0) {
+								theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse ADD statement.");
+								fileReport.push_back("ERROR: Could not parse ADD statement:");
+								fileReport.push_back(cellData);
 								break;
 							}
-							// else set to var value
-							mytreq.SetFPV(i + inputRowCount);
-							mytl.SetValue(mytreq.GetValue());  // primes value so prev value is filled below
-							mytl.SetUsePrevV1(1);
 							break;
-						default:// maybe a number?
-							mytl.SetValue(stod(cellData));
-							mytreq.SetValue(stod(cellData));
+						case 'N':  // ANY
+						case 'n':
+							mytreq.SetValue(0.0);
+							mytl.SetRelate(5);
 							break;
+						default:
+							cs1.Format(L"ERROR: Unknown input formula with '</<='. %S", cellData.c_str());
+							theApp.m_BACdlg->m_status.AddString(cs1);
+							fileReport.push_back("ERROR: NOTE: Unknown imput formula:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						ScanMathString(cellData, 0, &mytreq);
+						break;
+					case 'D':  // DIV
+					case 'd':
+						if (ScanMathString(cellData, 4, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse DIV statement.");
+							fileReport.push_back("ERROR: Could not parse DIV statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					case 'I':
+					case 'i': // Interpolate
+						// MAG TODO: check that interpolate is connected to mytreq (i.e. so it knows about the interpolate)
+						ScanInterpolateString(cellData, &myInterp, &myTestStep);
+						mytl.myInterpolate = myInterp;
+						myInterp.Reset();
+						break;
+					case 'l':
+					case 'L': // LAST
+						if (iCol == 3) { // first column, read init as last value
+							mytreq.SetValue(stod(myWorksheet[i + outputRowIndex][iCol]));
+							break;
+						}
+						// else set to var value
+						mytreq.SetFPV(i + inputRowCount);
+						mytl.SetValue(mytreq.GetValue());  // primes value so prev value is filled below
+						mytl.SetUsePrevV1(1);
+						break;
+					case 'M':  // MULT
+					case 'm':
+						if (ScanMathString(cellData, 3, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse MULT statement.");
+							fileReport.push_back("ERROR: Could not parse MULT statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					case 'S':  // SUB
+					case 's':
+						if (ScanMathString(cellData, 2, &mytreq) == 0) {
+							theApp.m_BACdlg->m_status.AddString(L"ERROR: Could not parse SUB statement.");
+							fileReport.push_back("ERROR: Could not parse SUB statement:");
+							fileReport.push_back(cellData);
+							break;
+						}
+						break;
+					default:
+						cs1.Format(L"ERROR: Unknown input formula with '</<='. %S", cellData.c_str());
+						theApp.m_BACdlg->m_status.AddString(cs1);
+						fileReport.push_back("ERROR: NOTE: Unknown imput formula:");
+						fileReport.push_back(cellData);
+						break;
 					}
 				}
 				break;
