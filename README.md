@@ -22,10 +22,10 @@ the window). This is the version most people will find useful. A release version
 # 4. Contact Information
 The FPTM is developed by:
 
-Michael A. Galler - mikeg@nist.gov
-NIST Engineering Laboratory
-Building Energy and Environment Division
-Mechanical Systems and Controls Group
+Michael A. Galler - mikeg@nist.gov  
+NIST Engineering Laboratory  
+Building Energy and Environment Division  
+Mechanical Systems and Controls Group  
 
 # 5. Data Use Notes
 This data is publicly available according to the NIST statements of copyright, fair use and licensing; see
