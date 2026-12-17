@@ -1,0 +1,1951 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:dt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+  <Author>Brandon Gill</Author>
+  <LastAuthor>Galler, Michael A. Mr. (Fed)</LastAuthor>
+  <LastPrinted>2026-02-26T01:32:47Z</LastPrinted>
+  <Created>2018-04-11T17:42:22Z</Created>
+  <LastSaved>2026-03-04T01:56:37Z</LastSaved>
+  <Version>16.00</Version>
+ </DocumentProperties>
+ <CustomDocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+  <ContentTypeId dt:dt="string">0x010100477BBD35669F554D8B7E219247F31607</ContentTypeId>
+  <MediaServiceImageTags dt:dt="string"></MediaServiceImageTags>
+ </CustomDocumentProperties>
+ <OfficeDocumentSettings xmlns="urn:schemas-microsoft-com:office:office">
+  <AllowPNG/>
+ </OfficeDocumentSettings>
+ <ExcelWorkbook xmlns="urn:schemas-microsoft-com:office:excel">
+  <WindowHeight>14370</WindowHeight>
+  <WindowWidth>28800</WindowWidth>
+  <WindowTopX>32767</WindowTopX>
+  <WindowTopY>32767</WindowTopY>
+  <ProtectStructure>False</ProtectStructure>
+  <ProtectWindows>False</ProtectWindows>
+ </ExcelWorkbook>
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Bottom"/>
+   <Borders/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+   <Interior/>
+   <NumberFormat/>
+   <Protection/>
+  </Style>
+  <Style ss:ID="s16" ss:Name="Percent">
+   <NumberFormat ss:Format="0%"/>
+  </Style>
+  <Style ss:ID="s18">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+  </Style>
+  <Style ss:ID="s19">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom"/>
+  </Style>
+  <Style ss:ID="s20">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s21">
+   <Alignment ss:Vertical="Bottom" ss:WrapText="1"/>
+  </Style>
+  <Style ss:ID="s22">
+   <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+  </Style>
+  <Style ss:ID="s23">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="3"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s24">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="3"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s25">
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"
+    ss:Bold="1"/>
+  </Style>
+  <Style ss:ID="s26">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+  </Style>
+  <Style ss:ID="s27">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s28">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Bottom" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s29">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Top" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s30">
+   <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s31">
+   <Alignment ss:Vertical="Bottom" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s32">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Top" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <NumberFormat ss:Format="[ENG][$-409]mmmm\ d\,\ yyyy;@"/>
+  </Style>
+  <Style ss:ID="s33">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s34">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Bottom" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s35">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s36">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s37">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"
+    ss:Bold="1"/>
+   <Interior ss:Color="#C6E0B4" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s38">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"
+    ss:Bold="1"/>
+   <Interior ss:Color="#BDD7EE" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s39">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#C6E0B4" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s40">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#BDD7EE" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s41">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+   <Interior ss:Color="#FCE4D6" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s42">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#FCE4D6" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s43">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="s44">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+   <Interior ss:Color="#F8CBAD" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s45">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#F8CBAD" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s46">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+  </Style>
+  <Style ss:ID="s48">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s49">
+   <Alignment ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s50">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <NumberFormat ss:Format="h:mm:ss"/>
+  </Style>
+  <Style ss:ID="s51">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="s52" ss:Parent="s16">
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#D9D9D9"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>
+   <Interior ss:Color="#FCE4D6" ss:Pattern="Solid"/>
+   <NumberFormat/>
+  </Style>
+  <Style ss:ID="s54">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Bottom" ss:WrapText="1"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Test Script">
+  <Names>
+   <NamedRange ss:Name="Print_Titles" ss:RefersTo="='Test Script'!C1:C3"/>
+  </Names>
+  <Table ss:ExpandedColumnCount="21" ss:ExpandedRowCount="49" x:FullColumns="1"
+   x:FullRows="1" ss:StyleID="s18" ss:DefaultColumnWidth="46.5"
+   ss:DefaultRowHeight="15">
+   <Column ss:Width="336.75"/>
+   <Column ss:Width="138"/>
+   <Column ss:Width="96.75"/>
+   <Column ss:StyleID="s18" ss:AutoFitWidth="0" ss:Width="267" ss:Span="6"/>
+   <Column ss:Index="11" ss:StyleID="s23" ss:AutoFitWidth="0" ss:Width="267"/>
+   <Column ss:StyleID="s24" ss:AutoFitWidth="0" ss:Width="267"/>
+   <Column ss:StyleID="s18" ss:AutoFitWidth="0" ss:Width="267" ss:Span="7"/>
+   <Column ss:Index="21" ss:StyleID="s23" ss:AutoFitWidth="0" ss:Width="267"/>
+   <Row ss:Height="45" ss:StyleID="s22">
+    <Cell ss:StyleID="s27"><Data ss:Type="String">Equipment Configuration</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">Generic Ventilation Zones&#10;VAV-RH with CO2 Sensor</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s29"><Data ss:Type="String">Test Block Description</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone Minimum Outdoor Airflow and Minimum Airflow Setpoints</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests&#10;&#10;FOR 2021</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests&#10;&#10;</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests&#10;&#10;</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+    <Cell ss:StyleID="s30"><Data ss:Type="String">Zone CO2 DCV Response and CO2 Sensor Alarm Tests</Data></Cell>
+   </Row>
+   <Row ss:StyleID="s21">
+    <Cell ss:StyleID="s27"><Data ss:Type="String">Sequences Under Test</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">Guideline 36-2021</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s27"><Data ss:Type="String">Test Step Purpose</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Initialization</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Zone OA Variable Calculation Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Zone OA Variable Calculation Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Zone OA Variable Calculation Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Window Switch &amp; Occupancy Sensor Tests</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Window Switch &amp; Occupancy Sensor Tests</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Window Switch &amp; Occupancy Sensor Tests</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Window Switch &amp; Occupancy Sensor Tests</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Initialization</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">Initialization</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 Sensor Calibration Alarm Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 Conentration Alarm</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">CO2 DCV Response Test</Data></Cell>
+   </Row>
+   <Row ss:StyleID="s21">
+    <Cell ss:StyleID="s27"><Data ss:Type="String">Test Definition Package Version</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">DRAFT 6</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s27"><Data ss:Type="String">SOO  Reference</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">N/A</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">N/A</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">N/A</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.2.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.2.3</Data></Cell>
+    <Cell ss:StyleID="s28"><Data ss:Type="String">5.2.1.4.d.3</Data></Cell>
+   </Row>
+   <Row ss:Height="60" ss:StyleID="s21">
+    <Cell ss:StyleID="s29"><Data ss:Type="String">Test Script Revision Date</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s32"><Data ss:Type="DateTime">2026-03-03T00:00:00.000</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Intervention</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• This test assumes CO2 sensor is installed.&#10;• Initialize inputs to the values below.&#10;• Test starts with zone in Occupied Mode.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">&#10;• Window switch is closed.&#10;• Occupancy sensor indicates presence.&#10;• Vmin is as scheduled (equals Varea-min).</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">&#10;• Set Vocc-min &lt; Varea-min.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">&#10;• Restore original value of Vocc-min.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set window switch to OPEN.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set window switch to CLOSED.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set occupancy sensor to UNPOPULATED.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set occupancy sensor to PRESENT.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">&#10;• Initialize inputs to the values below.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">&#10;• No change.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 290 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 800 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 825 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 850 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 900 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 1,000 PPM.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 1,100 PPM.&#10;• Wait 10 minutes.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Set Zone CO2 to 400 PPM.</Data></Cell>
+   </Row>
+   <Row ss:Height="135" ss:StyleID="s21">
+    <Cell ss:StyleID="s34"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s31"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s33"><Data ss:Type="String">Expected Response</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• No expectations. Wait 5 minutes to allow controller to initialize.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min is equal to Varea-min.&#10;• Zone-Des-OA-min is equal to Vocc-min (&gt; Varea-min).&#10;• Vmin* equals Vmin.&#10;• Zone airflow setpoint Vspt equals deadband endpoint DbMinAir.&#10;• DbMinAir equals Vmin*.&#10;• CoolMinAir equals Vmin*.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Des-OA-min is equal to Zone-Abs-OA-min is equal to Varea-min, because Vocc-min &lt; Varea-min.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min is equal to Varea-min.&#10;• Zone-Des-OA-min is equal to Vocc-min (&gt; Varea-min).</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min equals 0.&#10;• Zone-Des-OA-min equals 0.&#10;• Vmin* equals 0.&#10;• Vspt equals 0.&#10;• CoolMinAir equals 0.&#10;• DbMinAir equals 0.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min is equal to Varea-min.&#10;• Zone-Des-OA-min is equal to Vocc-min.&#10;• Vmin* equals Vmin.&#10;• Vspt equals DbMinAir.&#10;• CoolMinAir equals Vmin*.&#10;• DbMinAir equals Vmin*.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min equals 0.&#10;• Zone-Des-OA-min equals 0.&#10;• Vmin* equals 0.&#10;• Vspt equals 0.&#10;• CoolMinAir equals 0.&#10;• DbMinAir equals 0.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone-Abs-OA-min is equal to Varea-min.&#10;• Zone-Des-OA-min is equal to Vocc-min.&#10;• Vmin* equals Vmin.&#10;• Vspt equals DbMinAir.&#10;• CoolMinAir equals Vmin*.&#10;• DbMinAir equals Vmin*.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• No expectations. Wait 5 minutes to allow for initialization</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Zone is in deadband.&#10;• Zone-Abs-OA-min is equal to Varea-min.&#10;• Zone-Des-OA-min is equal to Vocc-min (&gt; Varea-min).&#10;• Vmin* equals Vmin.&#10;• Zone airflow setpoint Vspt equals deadband endpoint DbMinAir.&#10;• DbMinAir equals Vmin*.&#10;• CoolMinAir equals Vmin*.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 sensor calibration alarm.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 sensor calibration alarm clears.&#10;• No DCV response as CO2 level below DCV range.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 Loop is 12.5%.&#10;• Vmin* is reset one quarter of the way between minimum and maximum endpoints.&#10;• HeatMinAir = Vmin* because Vmin* &gt; Vheat-min.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 Loop is 25%.&#10;• Vmin* is reset halfway between minimum and maximum endpoints.&#10;• HeatMinAir = Vmin* because Vmin* &gt; Vheat-min.&#10;• HeatMaxAir = Vmin* because Vmin* &gt; Vheat-max.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 Loop is 50%.&#10;• Vmin* is reset to maximum cooling endpoint.&#10;• HeatMinAir = HeatMaxAir = Vmin* = VCoolMax.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 Loop is 100%&#10;• No other effect as zone-level DCV response already at maximum.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• Level 3 CO2 concentration alarm.</Data></Cell>
+    <Cell ss:StyleID="s31"><Data ss:Type="String">• CO2 Loop is 0%.&#10;• Vmin* is reset to Vmin.&#10;• Level 3 CO2 concentration alarm clears.</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s35"><Data ss:Type="String">Control Point Description</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s35"><Data ss:Type="String">Control Point Name</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s36"><Data ss:Type="String">Test Block</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s37"><Data ss:Type="String">A</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+    <Cell ss:StyleID="s38"><Data ss:Type="String">B</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s35"><Data ss:Type="String">BACnet Inputs</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s35"><Data ss:Type="String">TestInputs</Data><Comment
+      ss:Author="Brent Eubanks"><ss:Data xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+         html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">Brent Eubanks:</Font></B><Font
+        html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">&#10;Flag to indicate start of inputs</Font></ss:Data></Comment><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s36"><Data ss:Type="String">Test Step</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">1</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">2</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">3</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">4</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">5</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">6</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">7</Data></Cell>
+    <Cell ss:StyleID="s39" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">8</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">1</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">2</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">3</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">4</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">5</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">6</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">7</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">8</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">9</Data></Cell>
+    <Cell ss:StyleID="s40" ss:Formula="=IF(R[-1]C[-1]=R[-1]C,RC[-1]+1,1)"><Data
+      ss:Type="Number">10</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Temperature Setpoint, Occupied Heating </Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">OccHeatSp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">70</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Temperature Setpoint, Occupied Cooling </Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">OccCoolSp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">75</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Temperature Setpoint, Unoccupied Heating </Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">UnoccHeatSp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Temperature Setpoint, Unoccupied Cooling </Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">UnoccCoolSp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">90</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Minimum Outdoor Airflow for Building Area (Varea-min)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VAreaMin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">60</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Minimum Outdoor Airflow for Occupants (Vocc-min)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VOccMin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">50</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+   </Row>
+   <Row ss:StyleID="s26">
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone CO2 Limit</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneCO2Limit</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s46"><Data ss:Type="Number">1000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Maximum Cooling Airflow (Vcool-max)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VCoolMax</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">500</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Minimum Airflow (Vmin)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Vmin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Maximum Heating Airflow (Vheat-max)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VHeatMax</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">200</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Minimum Heating Airflow (Vheat-min)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VHeatMin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">120</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Maximum DAT Above Heating (MaxΔT)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">MaxDeltaT</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">20</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VAV Box Controllable Minimum (Vm)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Vm</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">40</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Discharge Airflow</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneSupAirflow</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vspt</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Discharge Air Temperature</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneDAT</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Temperature</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">ZoneTemp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">72</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone CO2</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">ZoneCO2</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">290</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">800</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">825</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">850</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">900</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">1000</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">1100</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">400</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Local Override</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneOverSwitch</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OFF</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Occupancy Sensor</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneOccSensor</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">UNPOPULATED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">PRESENT</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Window Switch</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneWinSwitch</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OPEN</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">CLOSED</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHU Supply Fan Status</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHUSupFanStatus</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHU Supply Air Temperature Setpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHUSATSp</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHU Supply Air Temperature</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">AHUSAT</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">55</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Hot Water Plant Status</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">HWPlantStatus</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">ON</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Group Mode</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">ZoneGrpMode</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String">OCCUPIED</Data></Cell>
+   </Row>
+   <Row ss:StyleID="s20">
+    <Cell ss:StyleID="s48"><Data ss:Type="String">#Conditions for Evaluation of Test Step</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s48"><Data ss:Type="String">EvaluationConditions</Data><Comment
+      ss:Author="Brent Eubanks"><ss:Data xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+         html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">Brent Eubanks:</Font></B><Font
+        html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">&#10;flag to indicate start of evaluation criteria</Font></ss:Data></Comment><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s35"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Clock Time</Data><Comment
+      ss:Author="Brandon Gill"><ss:Data xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+         html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">Brandon Gill:</Font></B><Font
+        html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">&#10;Clock time for a given test is relative to the time when the simulation input variables were adjusted for the present test. If no overrides were implemented for the current step (i.e. the test continues directly from the preceding test), then the time is relative to the end of the preceding test (when results were last recorded).</Font></ss:Data></Comment><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ClockTime</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s42"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:30:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:30:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:10:00.000</Data></Cell>
+    <Cell ss:StyleID="s50"><Data ss:Type="DateTime">1899-12-31T00:01:00.000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Variable Name</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VariableName</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Variable Value</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">VariableValue</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s45"><NamedCell ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+    <Cell ss:StyleID="s51"/>
+   </Row>
+   <Row ss:StyleID="s20">
+    <Cell ss:StyleID="s48"><Data ss:Type="String">#BACnet Expected Outputs</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s48"><Data ss:Type="String">TestOutputs</Data><Comment
+      ss:Author="Brent Eubanks"><ss:Data xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+         html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">Brent Eubanks:</Font></B><Font
+        html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">&#10;Flag to indicate start of expected outputs</Font></ss:Data></Comment><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s35"><Data ss:Type="String">OutputTolerance</Data><Comment
+      ss:Author="Brent Eubanks"><ss:Data xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+         html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">Brent Eubanks:</Font></B><Font
+        html:Face="Tahoma" x:Family="Swiss" html:Size="9" html:Color="#000000">&#10;This column defines the allowable error bounds for each output variable.  If responses fall out side these bounds when the test step is evaluated, the test has failed. All numerical bounds are +/-.</Font></ss:Data></Comment><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+    <Cell ss:StyleID="s49"/>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">CO2 Control Loop Output</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneCO2Loop</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s52"><Data ss:Type="Number">0.5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">12.5</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">25</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">50</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">100</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">100</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Cooling Maximum Airflow Endpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">CoolMaxAir</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Cooling Minimum Airflow Endpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">CoolMinAir</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Deadband Minimum Airflow Endpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">DbMinAir</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Heating Minimum Airflow Endpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">HeatMinAir</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMin</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Heating Maximum Airflow Endpoint</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">HeatMaxAir</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin*</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VHeatMax</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Zone Active Airflow Setpoint (Vspt)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">Vmin*</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=INTERPOLATE(ZoneCO2Loop; 0; 50; Vmin; CoolMaxAir)</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=INTERPOLATE(ZoneCO2Loop; 0; 50; Vmin; CoolMaxAir)</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VCoolMax</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=Vmin</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Airflow Setpoint (Vspt)</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Vspt</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=DbMinAir</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Absolute Minimum Outside Airflow</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneAbsOAmin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">Zone Design Minimum Outside Airflow</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="String">ZoneDesOAmin</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s41"><Data ss:Type="Number">5</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VAreaMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=VOccMin</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">CO2 Sensor Calibration Alarm, Level 3</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">CO2SensCal3</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="Number">0</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">1</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">High CO2 Concentration Alarm, Level 3</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="String">HiCO23</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s44"><Data ss:Type="Number">0</Data><NamedCell
+      ss:Name="Print_Titles"/></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="String" x:Ticked="1">=ANY</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">1</Data></Cell>
+    <Cell ss:StyleID="s43"><Data ss:Type="Number">0</Data></Cell>
+   </Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <PageSetup>
+    <Layout x:Orientation="Landscape"/>
+    <Header x:Margin="0.3"
+     x:Data="&amp;LDRAFT&amp;CTEST SCRIPT&amp;RGENERIC VENTILATION ZONES (TITLE 24)"/>
+    <Footer x:Margin="0.3" x:Data="&amp;C&amp;P of &amp;N"/>
+    <PageMargins x:Bottom="0.75" x:Left="0.25" x:Right="0.25" x:Top="0.75"/>
+   </PageSetup>
+   <Print>
+    <ValidPrinterInfo/>
+    <Scale>50</Scale>
+    <HorizontalResolution>600</HorizontalResolution>
+    <VerticalResolution>600</VerticalResolution>
+   </Print>
+   <Zoom>85</Zoom>
+   <PageBreakZoom>85</PageBreakZoom>
+   <Selected/>
+   <FreezePanes/>
+   <FrozenNoSplit/>
+   <SplitHorizontal>7</SplitHorizontal>
+   <TopRowBottomPane>7</TopRowBottomPane>
+   <SplitVertical>2</SplitVertical>
+   <LeftColumnRightPane>2</LeftColumnRightPane>
+   <ActivePane>0</ActivePane>
+   <Panes>
+    <Pane>
+     <Number>3</Number>
+    </Pane>
+    <Pane>
+     <Number>1</Number>
+     <ActiveCol>3</ActiveCol>
+    </Pane>
+    <Pane>
+     <Number>2</Number>
+    </Pane>
+    <Pane>
+     <Number>0</Number>
+     <ActiveRow>6</ActiveRow>
+     <ActiveCol>0</ActiveCol>
+    </Pane>
+   </Panes>
+   <ProtectObjects>False</ProtectObjects>
+   <ProtectScenarios>False</ProtectScenarios>
+  </WorksheetOptions>
+  <ConditionalFormatting xmlns="urn:schemas-microsoft-com:office:excel">
+   <Range>R8C5:R32C702,R38C5:R49C702</Range>
+   <Condition>
+    <Value1>RC[-1]&lt;&gt;RC</Value1>
+    <Format Style='background:#FFACA9'/>
+   </Condition>
+  </ConditionalFormatting>
+ </Worksheet>
+ <Worksheet ss:Name="Notes">
+  <Table ss:ExpandedColumnCount="27" ss:ExpandedRowCount="22" x:FullColumns="1"
+   x:FullRows="1" ss:DefaultColumnWidth="46.5" ss:DefaultRowHeight="15">
+   <Row>
+    <Cell><Data ss:Type="String">Notes and Remarks:</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:MergeAcross="25" ss:MergeDown="2" ss:StyleID="s54"><Data
+      ss:Type="String">5.1.2.4.b.1 specifies that the Zone-Abs-OA-min equals Varea-min if the zone has a CO2 sensor and Zone-Des-OA-min otherwise.  I am not sure if we can test this logic because I don't think most manufacturers handle the presence or absence of a CO2 sensor with a BACnet input (I assume that the &quot;software switch&quot; is in the programming) and I would not assume that the logic would respond based on the disappearance of a signal from the CO2 sensor (though maybe that would be a good idea for a future revision, to make it fault-tolerant to a CO2 sensor failure).  So as it stands, this logic is not checked in this test.  We can test it by having the cooling only VAV test not equipped with a CO2 sensor and check that it behaves correctly in that context.</Data></Cell>
+   </Row>
+   <Row ss:Index="5">
+    <Cell ss:Index="2"><Data ss:Type="String">I chose not to test 5.1.2.4.b.2.i, the application of Vmin = AUTO, because it is not core to the correct function of the T24 logic and I suspect that many manufacturers do not have it implemented.  It will be tested in the Standard 62 scripts, where Vmin=AUTO is more signifincant to the logic.</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">In Test Block A, occupancy sensors and window switches are tested for their effect on zone ventilation setpoints ONLY.  Effects on zone temperature setpoints, and window switch alarms, are ignored here and tested in Thermal Zone tests.</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">In Test Block A, damper and RH-valve position are ignored for expediency.  The relationship between regular zone airflow setpoint and damper/RH-valve position is checked in VAVRH tests.</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">In Test Block C (CO2 Tests), the Unoccupied Mode CO2 calibration alarm is not tested because there is no obvious way to reduce the two hour timer</Data></Cell>
+   </Row>
+   <Row ss:Index="10">
+    <Cell ss:Index="2" ss:StyleID="s25"><Data ss:Type="String">TAV test has been deprecated/removed from the script because it is not a &quot;Tier 1&quot; function (and is known to often be implemented poorly/incorrectly)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><ss:Data ss:Type="String"
+      xmlns="http://www.w3.org/TR/REC-html40"><Font html:Color="#000000">TAV test has been moved to a separate tab for retention/future reference.  </Font><B><Font
+        html:Color="#000000">TAV TEST SCRIPT IS NOT BEING MAINTAINED AND SHOULD NOT BE USED.</Font></B></ss:Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">TAV test is the only one that cares about damper/RH-valve position. Those variables have been removed from the main Test Script.</Data></Cell>
+   </Row>
+   <Row ss:Index="15">
+    <Cell><Data ss:Type="String">Revision History:</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">Draft 3:</Data></Cell>
+    <Cell><Data ss:Type="String">Initial Release</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">Draft 4:</Data></Cell>
+    <Cell><Data ss:Type="String">Remove test of Occupied Standby because that permission is a parameter, not an input, and so cannot be changed during the test.</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">Draft 5:</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">Update to final variable names</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">Remove deprecated test script</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">Added 30 minutes initialization time for each test</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">Draft 6:</Data></Cell>
+    <Cell><Data ss:Type="String">Changed header block labels to match MOT</Data></Cell>
+   </Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <PageSetup>
+    <Header x:Margin="0.3"/>
+    <Footer x:Margin="0.3"/>
+    <PageMargins x:Bottom="0.75" x:Left="0.7" x:Right="0.7" x:Top="0.75"/>
+   </PageSetup>
+   <Zoom>114</Zoom>
+   <Panes>
+    <Pane>
+     <Number>3</Number>
+     <ActiveRow>21</ActiveRow>
+     <ActiveCol>2</ActiveCol>
+    </Pane>
+   </Panes>
+   <ProtectObjects>False</ProtectObjects>
+   <ProtectScenarios>False</ProtectScenarios>
+  </WorksheetOptions>
+ </Worksheet>
+ <Worksheet ss:Name="Zone Details">
+  <Table ss:ExpandedColumnCount="5" ss:ExpandedRowCount="21" x:FullColumns="1"
+   x:FullRows="1" ss:DefaultColumnWidth="60" ss:DefaultRowHeight="15">
+   <Row>
+    <Cell><Data ss:Type="String">Presumptive Zone Details</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">Cooling/Heating/Deadband CFM were previously established in VAVRH test</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2"><Data ss:Type="String">These values were chosen arbitrarily for the convenience of testing, not for realism</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Cooling Max:</Data></Cell>
+    <Cell><Data ss:Type="Number">500</Data></Cell>
+    <Cell><Data ss:Type="String">CFM</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Heating Max:</Data></Cell>
+    <Cell><Data ss:Type="Number">200</Data></Cell>
+    <Cell><Data ss:Type="String">CFM</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Deadband:</Data></Cell>
+    <Cell><Data ss:Type="Number">100</Data></Cell>
+    <Cell><Data ss:Type="String">CFM</Data></Cell>
+   </Row>
+   <Row ss:Index="8">
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Posit Zone</Data></Cell>
+    <Cell><Data ss:Type="Number">400</Data></Cell>
+    <Cell><Data ss:Type="String">SF</Data></Cell>
+    <Cell><Data ss:Type="String">This number is presumed/inferred from the airflow rates; it is used to infer reasonable ventilation rates</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Heating/Cooling dT</Data></Cell>
+    <Cell><Data ss:Type="Number">20</Data></Cell>
+    <Cell><Data ss:Type="String">F</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Heating:</Data></Cell>
+    <Cell ss:Formula="=ROUND(1.08*R[-5]C*R[-1]C/R[-2]C,1)"><Data ss:Type="Number">10.8</Data></Cell>
+    <Cell><Data ss:Type="String">BTU/SF</Data></Cell>
+    <Cell><Data ss:Type="String">Must be an interior space</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Cooling:</Data></Cell>
+    <Cell ss:Formula="=ROUND(1.08*R[-7]C*R[-2]C/R[-3]C,1)"><Data ss:Type="Number">27</Data></Cell>
+    <Cell><Data ss:Type="String">BTU/SF</Data></Cell>
+    <Cell><Data ss:Type="String">High cooling load - oh, look, it's a conference room</Data></Cell>
+   </Row>
+   <Row ss:Index="13">
+    <Cell ss:Index="3" ss:StyleID="s19"><Data ss:Type="String">Ventilation</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Occupant Rate</Data></Cell>
+    <Cell><Data ss:Type="Number">15</Data></Cell>
+    <Cell><Data ss:Type="String">CFM/occupant</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Area Rate</Data></Cell>
+    <Cell><Data ss:Type="Number">0.15</Data></Cell>
+    <Cell><Data ss:Type="String">CFM/SF</Data></Cell>
+   </Row>
+   <Row ss:Index="17">
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Assume</Data></Cell>
+    <Cell><Data ss:Type="Number">8</Data></Cell>
+    <Cell><Data ss:Type="String">Occupants</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3" ss:Formula="=R[-10]C/R[-1]C"><Data ss:Type="Number">50</Data></Cell>
+    <Cell><Data ss:Type="String">SF/Occupant  - Must be a conference room</Data></Cell>
+   </Row>
+   <Row ss:Index="20">
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Varea</Data></Cell>
+    <Cell ss:Formula="=R[-5]C*R[-12]C"><Data ss:Type="Number">60</Data></Cell>
+    <Cell><Data ss:Type="String">CFM</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="2" ss:StyleID="s19"><Data ss:Type="String">Vocc</Data></Cell>
+    <Cell ss:Formula="=R[-4]C*R[-7]C"><Data ss:Type="Number">120</Data></Cell>
+    <Cell><Data ss:Type="String">CFM</Data></Cell>
+   </Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <PageSetup>
+    <Header x:Margin="0.3"/>
+    <Footer x:Margin="0.3"/>
+    <PageMargins x:Bottom="0.75" x:Left="0.7" x:Right="0.7" x:Top="0.75"/>
+   </PageSetup>
+   <Panes>
+    <Pane>
+     <Number>3</Number>
+     <ActiveRow>19</ActiveRow>
+     <ActiveCol>2</ActiveCol>
+    </Pane>
+   </Panes>
+   <ProtectObjects>False</ProtectObjects>
+   <ProtectScenarios>False</ProtectScenarios>
+  </WorksheetOptions>
+ </Worksheet>
+</Workbook>
